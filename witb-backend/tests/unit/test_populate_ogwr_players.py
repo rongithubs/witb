@@ -7,7 +7,7 @@ from populate_ogwr_players import normalize_player_name
 # The sync matches DB rows against scraped names. Any name the scraper re-cases
 # differently from what is already stored would otherwise look like a brand new
 # player *and* make the stored row look like it dropped out of the top 50 --
-# which deletes that player's WITB items. Normalising both sides prevents it.
+# which takes that player off the rankings. Normalising both sides prevents it.
 CASE_VARIANTS = [
     ("Bryson Dechambeau", "Bryson DeChambeau"),
     ("rory mcilroy", "Rory McIlroy"),
@@ -46,3 +46,88 @@ class TestNormalizePlayerName:
 
     def test_distinct_players_keep_distinct_keys(self):
         assert normalize_player_name("Tom Kim") != normalize_player_name("Si Woo Kim")
+
+
+class TestDropOutOfRankings:
+    """Players who leave the fresh top 50 keep their row, bag and history.
+
+    Deleting them broke the weekly run: witb_changes and favorites point at
+    the player row, so Postgres refused the delete and nothing was saved.
+    """
+
+    async def _seed(self, db_session):
+        import uuid
+
+        import models
+
+        staying = models.Player(name="Scottie Scheffler", tour="OGWR", ranking=1)
+        leaving = models.Player(name="Rickie Fowler", tour="OGWR", ranking=48)
+        other_tour = models.Player(name="Nelly Korda", tour="LPGA Tour", ranking=2)
+        db_session.add_all([staying, leaving, other_tour])
+        await db_session.flush()
+
+        user = models.User(supabase_user_id=uuid.uuid4(), email="fan@example.com")
+        db_session.add(user)
+        await db_session.flush()
+        db_session.add_all(
+            [
+                models.WITBItem(player_id=leaving.id, category="Driver", brand="Cobra"),
+                models.WITBChange(
+                    player_id=leaving.id, category="Driver", change_type="switched"
+                ),
+                models.FavoritePlayer(user_id=user.id, player_id=leaving.id),
+            ]
+        )
+        await db_session.commit()
+        return staying, leaving, other_tour
+
+    async def test_dropped_player_keeps_row_bag_history_and_favorites(self, db_session):
+        from sqlalchemy import func, select
+
+        import models
+        from populate_ogwr_players import drop_out_of_rankings
+
+        staying, leaving, _ = await self._seed(db_session)
+
+        dropped = await drop_out_of_rankings(
+            db_session, {normalize_player_name("Scottie Scheffler")}
+        )
+        await db_session.commit()
+
+        assert dropped == 1
+        kept = await db_session.get(models.Player, leaving.id)
+        assert kept is not None
+        assert kept.ranking is None
+        assert kept.tour == "OGWR"
+        for table in (models.WITBItem, models.WITBChange, models.FavoritePlayer):
+            count = await db_session.scalar(
+                select(func.count())
+                .select_from(table)
+                .where(table.player_id == leaving.id)
+            )
+            assert count == 1, table.__tablename__
+
+    async def test_players_still_ranked_and_other_tours_are_untouched(self, db_session):
+        import models
+        from populate_ogwr_players import drop_out_of_rankings
+
+        staying, _, other_tour = await self._seed(db_session)
+
+        await drop_out_of_rankings(
+            db_session, {normalize_player_name("Scottie Scheffler")}
+        )
+        await db_session.commit()
+
+        assert (await db_session.get(models.Player, staying.id)).ranking == 1
+        assert (await db_session.get(models.Player, other_tour.id)).ranking == 2
+
+    async def test_already_unranked_player_is_not_counted_again(self, db_session):
+        from populate_ogwr_players import drop_out_of_rankings
+
+        await self._seed(db_session)
+        fresh = {normalize_player_name("Scottie Scheffler")}
+
+        await drop_out_of_rankings(db_session, fresh)
+        await db_session.commit()
+
+        assert await drop_out_of_rankings(db_session, fresh) == 0
