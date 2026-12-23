@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  PLAYER_PHOTOS,
   findPlayerPhoto,
   getPlayerInitials,
   isReusableLicense,
@@ -58,5 +59,31 @@ describe('findPlayerPhoto', () => {
   test('ignores an entry whose license does not allow reuse', () => {
     const restricted = { 'sample golfer': { ...samplePhoto, license: 'CC BY-NC 2.0' } };
     expect(findPlayerPhoto('Sample Golfer', restricted)).toBeNull();
+  });
+});
+
+describe('PLAYER_PHOTOS', () => {
+  test.each(Object.entries(PLAYER_PHOTOS))(
+    '%s is reusable, credited and hosted on Commons',
+    (_name, photo) => {
+      expect({
+        reusable: isReusableLicense(photo.license),
+        host: new URL(photo.imageUrl).hostname,
+        hasAuthor: photo.author.trim().length > 0,
+        licenseLink: photo.licenseUrl.startsWith('https://creativecommons.org/'),
+        file: photo.file.startsWith('File:'),
+      }).toEqual({
+        reusable: true,
+        host: 'upload.wikimedia.org',
+        hasAuthor: true,
+        licenseLink: true,
+        file: true,
+      });
+    },
+  );
+
+  test('ranking names find their photos', () => {
+    expect(findPlayerPhoto('J.J. Spaun')?.author).toBe('Sdsuaztecfan');
+    expect(findPlayerPhoto('Scottie Scheffler')?.license).toBe('CC BY-SA 4.0');
   });
 });

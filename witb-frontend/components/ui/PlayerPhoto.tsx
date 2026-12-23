@@ -38,13 +38,24 @@ export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhot
 
   return (
     <figure className="flex shrink-0 flex-col items-start gap-1">
-      <Image
-        src={photo.imageUrl}
-        alt={name}
-        width={s.px * 2}
-        height={s.px * 2}
-        className={`${s.box} rounded-full object-cover object-top ring-1 ring-border`}
-      />
+      <span className={`${s.box} block overflow-hidden rounded-full ring-1 ring-border`}>
+        <Image
+          src={photo.imageUrl}
+          alt={name}
+          width={s.px * 2}
+          height={s.px * 2}
+          className="h-full w-full object-cover object-top"
+          style={
+            photo.focus
+              ? {
+                  objectPosition: `${photo.focus.x}% ${photo.focus.y}%`,
+                  transform: `scale(${photo.focus.zoom ?? 1})`,
+                  transformOrigin: `${photo.focus.x}% ${photo.focus.y}%`,
+                }
+              : undefined
+          }
+        />
+      </span>
       {showCredit && (
         <figcaption className="max-w-[12rem] text-[0.65rem] leading-tight text-muted-foreground">
           Photo: {photo.author},{" "}
