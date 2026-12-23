@@ -12,7 +12,7 @@ import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { GolfBagIcon } from "@/components/ui/GolfBagIcon";
 import { ClubImage } from "@/components/ui/ClubImage";
 import { ClubSilhouette } from "@/components/ui/ClubSilhouette";
-import { getClubHeadImagePath } from "@/lib/image-utils";
+import { getBrandLogoPath, getClubHeadImagePath } from "@/lib/image-utils";
 import { useNewInBag } from "@/hooks/useNewInBag";
 import { isNewInBag } from "@/lib/new-in-bag";
 import type { WITBItem } from "@/types/schemas";
@@ -39,6 +39,30 @@ const BAND_STYLE = {
 const RISE_DELAY_MS: Record<Medal, number> = { gold: 120, silver: 220, bronze: 300 };
 
 const DIVIDER = `linear-gradient(180deg, transparent, ${brass(55)} 30%, ${brass(55)} 70%, transparent)`;
+
+/** A faint logo of the brand a player mostly carries, sitting behind them like a team badge. */
+function BrandWatermark({ brand }: { brand: string }) {
+  const logo = getBrandLogoPath(brand);
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="brand-watermark"
+      className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-[0.06] dark:opacity-[0.08]"
+    >
+      {logo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- decorative, sized by CSS
+        <img src={logo} alt="" className="w-[88%] max-w-none -translate-y-[8%] object-contain brightness-0 dark:invert" />
+      ) : (
+        <span
+          className="-translate-y-1/4 font-display text-[clamp(1.5rem,7vw,4.5rem)] font-black uppercase leading-none text-foreground"
+          style={{ fontStretch: "120%" }}
+        >
+          {brand}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function PodiumPlayer({
   spot,
@@ -73,6 +97,7 @@ function PodiumPlayer({
         style={{ background: `radial-gradient(closest-side, ${brass(isFirst ? 30 : 5)}, transparent)` }}
       />
 
+      {brand && <BrandWatermark brand={brand} />}
       <button
         type="button"
         onClick={onToggle}
@@ -98,11 +123,7 @@ function PodiumPlayer({
         >
           {player.name}
         </h3>
-        {brand && (
-          <p className="mt-1 text-[0.7rem] leading-snug text-muted-foreground sm:text-xs md:text-sm">
-            Mostly <span className="font-semibold text-foreground/80">{brand}</span>
-          </p>
-        )}
+        {brand && <span className="sr-only">Mostly plays {brand}</span>}
         <button
           type="button"
           onClick={onToggle}

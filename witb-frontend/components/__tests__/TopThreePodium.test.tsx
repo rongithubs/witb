@@ -56,4 +56,24 @@ describe('TopThreePodium', () => {
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
     expect(scrollIntoView.mock.contexts[0]).toBe(bagOf('Charlie Golfer'));
   });
+
+  test('shows each player\'s main brand as a faint logo behind them, not as a text label', () => {
+    render(<TopThreePodium />);
+
+    expect([
+      screen.getAllByTestId('brand-watermark').map((mark) => mark.querySelector('img')?.getAttribute('src')),
+      screen.queryByText(/^Mostly/, { selector: 'p' }),
+    ]).toEqual([
+      ['/images/brands/taylormade-logo.png', '/images/brands/taylormade-logo.png', '/images/brands/taylormade-logo.png'],
+      null,
+    ]);
+  });
+
+  test('falls back to the brand name in faint letters when there is no logo file', () => {
+    PLAYERS[0].witb_items = [{ category: 'Driver', brand: 'Srixon', model: 'ZX' }];
+    render(<TopThreePodium />);
+
+    expect(screen.getAllByTestId('brand-watermark').map((mark) => mark.textContent)).toContain('Srixon');
+    PLAYERS[0].witb_items = [{ category: 'Driver', brand: 'TaylorMade', model: 'Alpha Golfer driver' }];
+  });
 });
