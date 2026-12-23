@@ -21,7 +21,20 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      # Needed by the keep-alive step at the end.
+      actions: write
     steps:
+      - name: Check DATABASE_URL secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error title=Missing secret::DATABASE_URL is not set. Add it under Settings > Secrets and variables > Actions (the Supabase connection string)."
+            exit 1
+          fi
+
       - name: Check out repository
         uses: actions/checkout@v4
 
@@ -48,3 +61,13 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scraper/cli.py --players 50 --tour OGWR --delay 2.0
+
+      # GitHub turns off scheduled workflows after 60 days with no repository
+      # activity (this happened on 2026-10-26). Re-enabling the workflow
+      # through the API resets that timer, so the weekly refresh keeps running
+      # even when nobody pushes. Runs whether or not the update succeeded.
+      - name: Keep the schedule enabled
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/weekly-update.yml/enable"
