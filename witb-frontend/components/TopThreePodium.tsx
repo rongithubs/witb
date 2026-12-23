@@ -6,7 +6,6 @@ import { usePlayersData } from "@/hooks/usePlayersData";
 import { getPodium, getPrimaryBrand, type Medal, type PodiumSpot } from "@/lib/podium";
 import { groupClubs } from "@/lib/club-groups";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { NewTag } from "@/components/ui/NewTag";
 import { GolfBagIcon } from "@/components/ui/GolfBagIcon";
@@ -88,7 +87,13 @@ function PodiumPlayer({
         <span className="rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-transparent transition-shadow group-hover/player:ring-flag/60 group-focus-within/player:ring-flag/60 [&_[role=tooltip]]:pointer-events-auto [&_button]:pointer-events-auto">
           <PlayerPhoto name={player.name} size={isFirst ? "xl" : "lg"} />
         </span>
-        <p className="kicker mt-4">No. {rank}</p>
+        <p
+          aria-label={`Number ${rank} in the world`}
+          className={`figures mt-3 font-display font-black leading-none ${isFirst ? "text-5xl text-flag" : "text-4xl text-foreground/70"}`}
+          style={{ fontStretch: "115%" }}
+        >
+          {rank}
+        </p>
         <h3
           className={`mt-1 font-display font-extrabold leading-tight text-foreground decoration-flag decoration-2 underline-offset-[6px] group-hover/player:underline group-focus-within/player:underline ${isFirst ? "text-3xl" : "text-2xl"}`}
           style={{ fontStretch: "112%" }}
@@ -220,7 +225,7 @@ export function TopThreePodium() {
 
   return (
     <section className="pt-8">
-      <SectionHeading title="Top three in the world" meta="Official World Golf Ranking" />
+      <h2 className="kicker text-center">World ranking</h2>
 
       {isLoading ? (
         <div className="mt-4 h-72 animate-pulse rounded-3xl bg-muted/40" role="status" aria-label="Loading top three" />
