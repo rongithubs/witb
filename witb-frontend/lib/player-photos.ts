@@ -16,7 +16,8 @@ export type PlayerPhoto = {
   player: string;
   /** Commons file title, e.g. "File:Name (cropped).jpg" */
   file: string;
-  /** Direct image URL on upload.wikimedia.org */
+  /** A 330px copy of the Commons file, saved in public/players. Wikimedia refuses hotlinked
+   *  full-size originals from servers (HTTP 429), so the image optimizer can't fetch them. */
   imageUrl: string;
   /** Photographer as credited on the file page */
   author: string;
@@ -40,8 +41,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "scottie scheffler": {
     player: "Scottie Scheffler",
     file: "File:Scottie Scheffler Ryder Cup 2025 (cropped).jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/e/ef/Scottie_Scheffler_Ryder_Cup_2025_%28cropped%29.jpg",
+    imageUrl: "/players/scottie-scheffler.jpg",
     author: "Bryan Berlin",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -50,8 +50,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "cameron young": {
     player: "Cameron Young",
     file: "File:Cameron Young Travelers-023 (cropped).jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cameron_Young_Travelers-023_%28cropped%29.jpg",
+    imageUrl: "/players/cameron-young.jpg",
     author: "Bryan Berlin",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -60,8 +59,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "tommy fleetwood": {
     player: "Tommy Fleetwood",
     file: "File:Tommy Fleetwood Ryder Cup 2025-204 (cropped).jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/f/f7/Tommy_Fleetwood_Ryder_Cup_2025-204_%28cropped%29.jpg",
+    imageUrl: "/players/tommy-fleetwood.jpg",
     author: "Bryan Berlin",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -70,8 +68,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "russell henley": {
     player: "Russell Henley",
     file: "File:Russell Henley Ryder Cup 2025-043 (cropped).jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/5/53/Russell_Henley_Ryder_Cup_2025-043_%28cropped%29.jpg",
+    imageUrl: "/players/russell-henley.jpg",
     author: "Bryan Berlin",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -80,8 +77,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "collin morikawa": {
     player: "Collin Morikawa",
     file: "File:Collin Morikawa Travelers-019 (cropped).jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/c/cb/Collin_Morikawa_Travelers-019_%28cropped%29.jpg",
+    imageUrl: "/players/collin-morikawa.jpg",
     author: "Bryan Berlin",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -90,8 +86,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "xander schauffele": {
     player: "Xander Schauffele",
     file: "File:Xander Schauffele Ryder Cup 2025 (cropped).jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/a/a0/Xander_Schauffele_Ryder_Cup_2025_%28cropped%29.jpg",
+    imageUrl: "/players/xander-schauffele.jpg",
     author: "Bryan Berlin",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -100,8 +95,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "jj spaun": {
     player: "J.J. Spaun",
     file: "File:JJ Spaun.jpg",
-    imageUrl:
-      "https://upload.wikimedia.org/wikipedia/commons/f/ff/JJ_Spaun.jpg",
+    imageUrl: "/players/jj-spaun.jpg",
     author: "Sdsuaztecfan",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",

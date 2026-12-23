@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   PLAYER_PHOTOS,
@@ -65,18 +67,18 @@ describe('findPlayerPhoto', () => {
 
 describe('PLAYER_PHOTOS', () => {
   test.each(Object.entries(PLAYER_PHOTOS))(
-    '%s is reusable, credited and hosted on Commons',
+    '%s is reusable, credited and served from the site',
     (_name, photo) => {
       expect({
         reusable: isReusableLicense(photo.license),
-        host: new URL(photo.imageUrl).hostname,
+        localCopy: /^\/players\/[a-z-]+\.jpg$/.test(photo.imageUrl),
         hasAuthor: photo.author.trim().length > 0,
         hasPlayer: photo.player.trim().length > 0,
         licenseLink: photo.licenseUrl.startsWith('https://creativecommons.org/'),
         file: photo.file.startsWith('File:'),
       }).toEqual({
         reusable: true,
-        host: 'upload.wikimedia.org',
+        localCopy: true,
         hasAuthor: true,
         hasPlayer: true,
         licenseLink: true,
@@ -89,4 +91,13 @@ describe('PLAYER_PHOTOS', () => {
     expect(findPlayerPhoto('J.J. Spaun')?.author).toBe('Sdsuaztecfan');
     expect(findPlayerPhoto('Scottie Scheffler')?.license).toBe('CC BY-SA 4.0');
   });
+});
+
+describe('local photo files', () => {
+  test.each(Object.values(PLAYER_PHOTOS).map((photo) => [photo.player, photo.imageUrl]))(
+    '%s has its photo file in public/',
+    (_player, imageUrl) => {
+      expect(existsSync(join(process.cwd(), 'public', imageUrl))).toBe(true);
+    },
+  );
 });
