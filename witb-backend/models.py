@@ -11,6 +11,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    or_,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import declarative_base, relationship
@@ -31,6 +32,16 @@ class Player(Base):
         DateTime, default=func.now()
     )  # Only set on creation, WITB scraper will update manually
     witb_items = relationship("WITBItem", back_populates="player", lazy="selectin")
+
+
+def player_is_listed():
+    """SQL condition for players the site shows.
+
+    An OGWR player whose ranking was cleared dropped out of the top 50. They
+    stay in the database with their bag, change history and favorites, but
+    lists and club stats leave them out. Players on other tours are unchanged.
+    """
+    return or_(Player.tour.is_(None), Player.tour != "OGWR", Player.ranking.isnot(None))
 
 
 class WITBItem(Base):

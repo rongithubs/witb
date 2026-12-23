@@ -85,6 +85,8 @@ class WITBRepository:
         ).group_by(
             models.WITBItem.category, models.WITBItem.brand, models.WITBItem.model
         )
+        # Only count bags of players the site shows (not top-50 dropouts)
+        base_query = base_query.join(models.Player).where(models.player_is_listed())
 
         # Apply category filter if provided
         if category_filter:
@@ -100,6 +102,9 @@ class WITBRepository:
         category_totals_query = select(
             models.WITBItem.category, func.count().label("total_count")
         ).group_by(models.WITBItem.category)
+        category_totals_query = category_totals_query.join(models.Player).where(
+            models.player_is_listed()
+        )
 
         if category_filter:
             category_totals_query = category_totals_query.where(

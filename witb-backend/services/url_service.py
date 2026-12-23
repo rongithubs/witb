@@ -1,13 +1,26 @@
 """URL generation service for PGA Club Tracker following CLAUDE.md C-4."""
 
 import re
+import unicodedata
 
 # Manual mappings for players whose database names don't match PGA Club Tracker URLs
+# Checked against pgaclubtracker.com player pages on 2026-12-22.
 NAME_MAPPINGS = {
     "Matt Fitzpatrick": "Matthew Fitzpatrick",
     "Ludvig Åberg": "Ludwig Aberg",  # Ludvig -> Ludwig, remove accent from å
+    "Si Woo Kim": "Siwoo Kim",
+    "Tom Kim": "Joohyung Kim",  # the site files him under his given name
     # Add more mappings as needed
 }
+
+# Letters that Unicode doesn't split into a plain letter plus an accent
+_PLAIN_LETTERS = str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE", "ß": "ss"})
+
+
+def _strip_accents(text: str) -> str:
+    """Turn accented letters into plain ones (Norén -> Noren, Højgaard -> Hojgaard)."""
+    decomposed = unicodedata.normalize("NFKD", text.translate(_PLAIN_LETTERS))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
 def generate_pga_tracker_url(first_name: str | None, last_name: str | None) -> str:
@@ -39,8 +52,8 @@ def generate_pga_tracker_url(first_name: str | None, last_name: str | None) -> s
     if full_name in NAME_MAPPINGS:
         full_name = NAME_MAPPINGS[full_name]
 
-    # Replace dots with hyphens (J.J -> J-J)
-    slug = full_name.replace(".", "-")
+    # Replace dots with hyphens (J.J -> J-J), after dropping accents
+    slug = _strip_accents(full_name).replace(".", "-")
 
     # Remove apostrophes (O'Malley -> OMalley)
     slug = slug.replace("'", "")
