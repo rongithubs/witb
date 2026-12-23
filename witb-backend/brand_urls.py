@@ -60,8 +60,3 @@ def get_brand_url(brand_name: str) -> str | None:
             return url
 
     return None
-
-
-def get_all_supported_brands() -> list[str]:
-    """Get list of all supported brand names."""
-    return list(BRAND_URLS.keys())

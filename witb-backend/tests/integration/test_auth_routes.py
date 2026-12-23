@@ -1,12 +1,10 @@
 """Integration tests for auth routes following CLAUDE.md testing guidelines."""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from uuid import uuid4
-import pytest
 from fastapi.testclient import TestClient
 
 import schemas
-from custom_types import SupabaseUserId
 
 
 class TestAuthRoutes:

@@ -1,7 +1,6 @@
 """User WITB repository for database operations following CLAUDE.md D-4."""
 
 import re
-from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession

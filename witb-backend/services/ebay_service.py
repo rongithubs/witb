@@ -1,7 +1,5 @@
 """eBay service for business logic following CLAUDE.md O-4."""
 
-import re
-from datetime import datetime
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession

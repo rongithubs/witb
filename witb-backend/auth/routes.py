@@ -11,7 +11,6 @@ from auth.service import AuthService
 from custom_types import UserId, PlayerId
 from dependencies import get_db
 
-
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
 

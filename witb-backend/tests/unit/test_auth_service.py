@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 import pytest
 
-import models
 import schemas
 from auth.service import AuthService
 from custom_types import SupabaseUserId

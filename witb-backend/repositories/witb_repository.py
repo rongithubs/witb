@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 import models
-from custom_types import PlayerId, WITBItemId
+from custom_types import PlayerId
 
 
 class WITBRepository:
@@ -26,13 +26,6 @@ class WITBRepository:
         await self.db.commit()
         await self.db.refresh(db_item)
         return db_item
-
-    async def get_witb_item_by_id(self, item_id: WITBItemId) -> models.WITBItem:
-        """Get WITB item by ID."""
-        result = await self.db.execute(
-            select(models.WITBItem).where(models.WITBItem.id == item_id)
-        )
-        return result.scalars().first()
 
     async def replace_player_equipment(
         self, player_id: PlayerId, new_items: list[models.WITBItem]
