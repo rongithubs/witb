@@ -15,6 +15,7 @@ import { PriceButton } from "@/components/pricing/PriceButton";
 import heartStyles from "@/components/ui/heartAnimations.module.css";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 
 interface PlayerTableProps {
   players: Player[];
@@ -407,10 +408,13 @@ export function PlayerTable({
               {/* Bag sheet */}
               {isOpen && (
                 <div className="tile mb-4 px-4 md:ml-[3rem] md:px-5">
-                  <div className="flex items-baseline justify-between gap-4 pb-1 pt-3">
+                  <div className="flex items-end justify-between gap-4 pb-1 pt-3">
+                    <div className="flex min-w-0 items-end gap-3">
+                    <PlayerPhoto name={player.name} />
                     <h3 className="font-display text-lg font-bold text-foreground">
                       Complete WITB - {player.name}
                     </h3>
+                    </div>
                     <span className="figures hidden text-xs text-muted-foreground md:inline">
                       {player.witb_items.length} items
                     </span>

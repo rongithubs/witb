@@ -1,0 +1,73 @@
+import Image from "next/image";
+import {
+  commonsFileUrl,
+  findPlayerPhoto,
+  getPlayerInitials,
+} from "@/lib/player-photos";
+
+type PlayerPhotoProps = {
+  name: string;
+  size?: "sm" | "lg";
+  /** Show the photographer and license under the photo */
+  showCredit?: boolean;
+};
+
+const SIZES = {
+  sm: { box: "h-12 w-12", px: 48, text: "text-sm" },
+  lg: { box: "h-20 w-20 sm:h-24 sm:w-24", px: 96, text: "text-2xl" },
+};
+
+/**
+ * A player's photo from Wikimedia Commons with its credit, or their initials
+ * when no freely licensed photo is listed in lib/player-photos.ts.
+ */
+export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhotoProps) {
+  const photo = findPlayerPhoto(name);
+  const s = SIZES[size];
+
+  if (!photo) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`${s.box} ${s.text} flex shrink-0 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground`}
+      >
+        {getPlayerInitials(name)}
+      </span>
+    );
+  }
+
+  return (
+    <figure className="flex shrink-0 flex-col items-start gap-1">
+      <Image
+        src={photo.imageUrl}
+        alt={name}
+        width={s.px * 2}
+        height={s.px * 2}
+        className={`${s.box} rounded-full object-cover object-top ring-1 ring-border`}
+      />
+      {showCredit && (
+        <figcaption className="max-w-[12rem] text-[0.65rem] leading-tight text-muted-foreground">
+          Photo: {photo.author},{" "}
+          <a
+            href={photo.licenseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            {photo.license}
+          </a>
+          , via{" "}
+          <a
+            href={commonsFileUrl(photo.file)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Wikimedia Commons
+          </a>
+          {photo.cropped ? " (cropped)" : ""}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
