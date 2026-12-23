@@ -3,80 +3,213 @@
 import { useState } from "react";
 import { usePlayersData } from "@/hooks/usePlayersData";
 import { getPodium, getPrimaryBrand, type Medal, type PodiumSpot } from "@/lib/podium";
+import { groupClubs } from "@/lib/club-groups";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
-import { BrandMark } from "@/components/ui/BrandMark";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { NewTag } from "@/components/ui/NewTag";
+import { GolfBagIcon } from "@/components/ui/GolfBagIcon";
+import { ClubImage } from "@/components/ui/ClubImage";
+import { ClubSilhouette } from "@/components/ui/ClubSilhouette";
+import { getClubHeadImagePath } from "@/lib/image-utils";
 import { useNewInBag } from "@/hooks/useNewInBag";
 import { isNewInBag } from "@/lib/new-in-bag";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import type { WITBItem } from "@/types/schemas";
 
-const PODIUM_LAYOUT: Record<Medal, { step: string; order: string }> = {
-  gold: { step: "md:h-24", order: "order-1 md:order-2" },
-  silver: { step: "md:h-16", order: "order-2 md:order-1" },
-  bronze: { step: "md:h-10", order: "order-3 md:order-3" },
+const brass = (pct: number) => `color-mix(in oklab, var(--flag) ${pct}%, transparent)`;
+const brassLight = (pct: number) =>
+  `color-mix(in oklab, color-mix(in oklab, var(--flag) 70%, var(--foreground)) ${pct}%, transparent)`;
+
+const ORDER: Record<Medal, string> = {
+  gold: "order-1 md:order-2",
+  silver: "order-2 md:order-1",
+  bronze: "order-3",
 };
 
-function PodiumCard({
+const BAND_STYLE = {
+  background: `linear-gradient(90deg, transparent 0%, ${brass(6)} 30%, ${brass(9)} 50%, ${brass(6)} 70%, transparent 100%)`,
+  maskImage:
+    "linear-gradient(180deg, transparent, black 18%, black 82%, transparent), linear-gradient(90deg, transparent, black 6%, black 94%, transparent)",
+  maskComposite: "intersect",
+  WebkitMaskComposite: "source-in",
+} as const;
+
+const DIVIDER = `linear-gradient(180deg, transparent, ${brass(55)} 30%, ${brass(55)} 70%, transparent)`;
+
+function PodiumPlayer({
   spot,
-  onViewBag,
+  isOpen,
+  onToggle,
 }: {
   spot: PodiumSpot;
-  onViewBag: () => void;
+  isOpen: boolean;
+  onToggle: () => void;
 }) {
-  const { player, medal, rank } = spot;
-  const layout = PODIUM_LAYOUT[medal];
+  const { player, rank, medal } = spot;
+  const isFirst = rank === 1;
   const brand = getPrimaryBrand(player.witb_items);
+  const panelId = `podium-bag-${player.id}`;
 
   return (
-    <li className={`flex flex-col ${layout.order}`}>
-      <article
-        className={`group flex flex-1 flex-col items-center rounded-lg bg-card px-5 pb-5 pt-6 text-center ring-1 ring-border transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-within:-translate-y-1.5 motion-reduce:transform-none`}
-      >
-        <p className="kicker">No. {rank} in the world</p>
-        <div className="mt-4">
-          <PlayerPhoto name={player.name} size="xl" />
-        </div>
+    <li
+      className={`group/player relative flex flex-col items-center justify-end px-6 py-6 text-center ${ORDER[medal]}`}
+      style={{
+        background: isFirst
+          ? `linear-gradient(180deg, transparent, ${brassLight(28)} 30%, ${brassLight(22)} 75%, transparent)`
+          : `linear-gradient(180deg, transparent, ${brass(4)} 30%, ${brass(4)} 75%, transparent)`,
+      }}
+    >
+      {medal !== "silver" && (
+        <span aria-hidden="true" className="absolute inset-y-2 -left-3 hidden w-px md:block" style={{ background: DIVIDER }} />
+      )}
+      {!isFirst && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-7 left-1/4 right-1/4 h-px md:hidden"
+          style={{ background: `linear-gradient(90deg, transparent, ${brass(55)}, transparent)` }}
+        />
+      )}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 h-40 rounded-full blur-2xl"
+        style={{ background: `radial-gradient(closest-side, ${brass(isFirst ? 30 : 5)}, transparent)` }}
+      />
+
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-label={`${isOpen ? "Close" : "Open"} ${player.name}'s bag`}
+        className="absolute inset-0 z-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag"
+      />
+      <div className="pointer-events-none relative flex flex-col items-center transition-transform duration-200 group-hover/player:-translate-y-1.5 group-focus-within/player:-translate-y-1.5 motion-reduce:transform-none">
+        <span className="rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-transparent transition-shadow group-hover/player:ring-flag/60 group-focus-within/player:ring-flag/60 [&_[role=tooltip]]:pointer-events-auto [&_button]:pointer-events-auto">
+          <PlayerPhoto name={player.name} size={isFirst ? "xl" : "lg"} />
+        </span>
+        <p className="kicker mt-4">No. {rank}</p>
         <h3
-          className="mt-4 font-display text-2xl font-extrabold leading-tight text-foreground"
+          className={`mt-1 font-display font-extrabold leading-tight text-foreground decoration-flag decoration-2 underline-offset-[6px] group-hover/player:underline group-focus-within/player:underline ${isFirst ? "text-3xl" : "text-2xl"}`}
           style={{ fontStretch: "112%" }}
         >
           {player.name}
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {player.country}
-          {brand ? ` · Mostly ${brand}` : ""}
-        </p>
+        {brand && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Mostly <span className="font-semibold text-foreground/80">{brand}</span>
+          </p>
+        )}
         <button
           type="button"
-          onClick={onViewBag}
-          className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          aria-label={`${isOpen ? "Close" : "Open"} ${player.name}'s bag, ${player.witb_items.length} clubs`}
+          title="See the clubs"
+          className={`pointer-events-auto relative z-10 mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors hover:bg-flag/10 hover:text-flag hover:ring-flag/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag group-hover/player:text-flag group-hover/player:ring-flag/50 ${
+            isOpen ? "bg-flag/10 text-flag ring-flag/60" : "text-muted-foreground ring-border"
+          }`}
         >
-          View bag
-          <span className="text-xs opacity-80">({player.witb_items.length})</span>
+          <GolfBagIcon className="h-5 w-5" />
+          <span className="figures">{player.witb_items.length}</span>
         </button>
-      </article>
-      <div
-        aria-hidden="true"
-        className={`mt-2 hidden items-start justify-center rounded-t-md bg-muted md:flex ${layout.step}`}
-      >
-        <span className="figures pt-2 text-xl font-bold text-muted-foreground">{rank}</span>
       </div>
     </li>
   );
 }
 
+function ClubThumb({ item }: { item: WITBItem }) {
+  return getClubHeadImagePath(item.brand, item.model) ? (
+    <ClubImage
+      brandName={item.brand}
+      modelName={item.model}
+      category={item.category}
+      width={88}
+      height={56}
+      className="h-7 w-11 shrink-0 object-contain"
+    />
+  ) : (
+    <ClubSilhouette category={item.category} className="h-7 w-11 shrink-0 text-muted-foreground/40" />
+  );
+}
+
+function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolean; onClose: () => void }) {
+  const newInBag = useNewInBag();
+  const { player } = spot;
+
+  return (
+    <section
+      id={`podium-bag-${player.id}`}
+      aria-label={`${player.name}'s bag`}
+      aria-hidden={!isOpen}
+      inert={!isOpen}
+      className={`grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out motion-reduce:transition-none ${
+        isOpen ? "mt-2 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"
+      }`}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <div
+          className="mx-2 rounded-3xl px-4 pb-10 pt-4 sm:mx-6 sm:px-8"
+          style={{ background: `radial-gradient(ellipse 70% 100% at 50% 0%, ${brass(8)}, transparent 75%)` }}
+        >
+          <div className="mx-auto max-w-5xl">
+            <div className="flex items-baseline justify-between gap-4 pb-5">
+              <p className="kicker">
+                {player.name}&apos;s bag · {player.witb_items.length} clubs · tap a club for eBay prices
+              </p>
+              <button type="button" onClick={onClose} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+                Close
+              </button>
+            </div>
+
+            {player.witb_items.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No equipment data available</p>
+            ) : (
+              <div className="grid gap-8 md:grid-cols-3">
+                {groupClubs(player.witb_items).map((group) => (
+                  <div key={group.title}>
+                    <p className="mb-3 font-display text-base font-bold text-foreground" style={{ fontStretch: "110%" }}>
+                      {group.title}
+                    </p>
+                    <ul className="space-y-1">
+                      {group.items.map((item, index) => (
+                        <li key={`${item.category}-${item.model}-${index}`}>
+                          <PriceButton
+                            witbItem={item}
+                            className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition duration-200 hover:-translate-y-0.5 hover:bg-flag/10 hover:shadow-[0_6px_16px_-10px_var(--flag)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag disabled:opacity-70 motion-reduce:transform-none"
+                            renderTrigger={(priceLabel) => (
+                              <>
+                                <ClubThumb item={item} />
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5 text-sm">
+                                    <span className="truncate font-semibold text-foreground">{item.model}</span>
+                                    {isNewInBag(newInBag, player.name, item) && <NewTag />}
+                                  </span>
+                                  <span className="block truncate text-xs text-muted-foreground">
+                                    {[item.category, item.brand, item.loft].filter(Boolean).join(" · ")}
+                                  </span>
+                                </span>
+                                <span className="figures shrink-0 text-xs font-medium text-flag">{priceLabel}</span>
+                              </>
+                            )}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function TopThreePodium() {
   const { players, isLoading, error } = usePlayersData(1, "OGWR");
-  const [open, setOpen] = useState<PodiumSpot | null>(null);
-  const newInBag = useNewInBag();
+  const [openId, setOpenId] = useState<string | null>(null);
   const podium = getPodium(players);
 
   if (error) return null;
@@ -86,71 +219,31 @@ export function TopThreePodium() {
       <SectionHeading title="Top three in the world" meta="Official World Golf Ranking" />
 
       {isLoading ? (
-        <div className="mt-4 grid gap-4 md:grid-cols-3 md:items-end" role="status" aria-label="Loading top three">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={`animate-pulse rounded-lg bg-card ${i === 1 ? "h-80" : "h-72"}`} />
-          ))}
-        </div>
+        <div className="mt-4 h-72 animate-pulse rounded-3xl bg-muted/40" role="status" aria-label="Loading top three" />
       ) : (
-        <ol className="mt-4 grid gap-4 md:grid-cols-3 md:items-end">
+        <>
+          <div className="relative mt-2 px-4 py-10 sm:px-8" style={BAND_STYLE}>
+            <ol className="mx-auto grid max-w-5xl gap-y-14 md:grid-cols-3 md:items-stretch md:gap-x-6 md:gap-y-0">
+              {podium.map((spot) => (
+                <PodiumPlayer
+                  key={spot.player.id}
+                  spot={spot}
+                  isOpen={openId === spot.player.id}
+                  onToggle={() => setOpenId((current) => (current === spot.player.id ? null : spot.player.id))}
+                />
+              ))}
+            </ol>
+          </div>
           {podium.map((spot) => (
-            <PodiumCard key={spot.player.id} spot={spot} onViewBag={() => setOpen(spot)} />
+            <PodiumBag
+              key={spot.player.id}
+              spot={spot}
+              isOpen={openId === spot.player.id}
+              onClose={() => setOpenId(null)}
+            />
           ))}
-        </ol>
+        </>
       )}
-
-      <Dialog open={open !== null} onOpenChange={(isOpen) => !isOpen && setOpen(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto border-border bg-popover sm:max-w-xl">
-          {open && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="font-display text-2xl font-extrabold">
-                  {open.player.name}&apos;s bag
-                </DialogTitle>
-                <DialogDescription>
-                  No. {open.rank} in the world · tap a club to check used prices
-                </DialogDescription>
-              </DialogHeader>
-              {open.player.witb_items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No equipment data available</p>
-              ) : (
-                <ul className="divide-y divide-border">
-                  {open.player.witb_items.map((item, index) => (
-                    <li key={index}>
-                      <PriceButton
-                        witbItem={item}
-                        className={`grid w-full grid-cols-[5.5rem_4rem_minmax(0,1fr)_auto] items-center gap-x-3 px-1 py-2.5 text-left hover:bg-accent ${
-                          isNewInBag(newInBag, open.player.name, item) ? "bg-flag/5" : ""
-                        }`}
-                        renderTrigger={(priceLabel) => (
-                          <>
-                            <span className="truncate text-xs text-muted-foreground">{item.category}</span>
-                            <BrandMark brand={item.brand} />
-                            <span className="min-w-0">
-                              <span className="flex items-center gap-2">
-                                <span className="truncate text-sm font-semibold text-foreground">
-                                  {item.model}
-                                </span>
-                                {isNewInBag(newInBag, open.player.name, item) && <NewTag />}
-                              </span>
-                              {(item.loft || item.shaft) && (
-                                <span className="block truncate text-xs text-muted-foreground">
-                                  {[item.loft, item.shaft].filter(Boolean).join(" · ")}
-                                </span>
-                              )}
-                            </span>
-                            <span className="figures text-xs font-medium text-flag">{priceLabel}</span>
-                          </>
-                        )}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }

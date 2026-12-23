@@ -129,16 +129,12 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   if (isLoading) {
     return (
       <div
-        className="grid animate-pulse gap-8 py-8 lg:grid-cols-[1.1fr_1fr]"
+        className="flex animate-pulse items-center gap-3 border-b border-border pb-3 pt-3"
         role="status"
         aria-label="Loading latest winner"
       >
-        <div>
-          <div className="h-4 w-32 bg-muted" />
-          <div className="mt-4 h-14 w-80 max-w-full bg-muted" />
-          <div className="mt-4 h-5 w-64 max-w-full bg-muted" />
-        </div>
-        <div className="h-64 bg-muted" />
+        <div className="h-8 w-8 rounded-full bg-muted" />
+        <div className="h-4 w-72 max-w-full bg-muted" />
       </div>
     );
   }
@@ -148,36 +144,31 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   }
 
   return (
-    <article className="pt-6">
-      <div className="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <div className="flex min-w-0 items-end gap-5">
-          <PlayerPhoto name={winnerData.winner} />
-          <div className="min-w-0">
-          <p className="kicker">Latest winner · {winnerData.tournament}</p>
-          <h1
-            className="mt-1 font-display text-3xl font-extrabold leading-[0.95] text-foreground sm:text-4xl"
-            style={{ fontStretch: "115%" }}
-          >
-            {winnerData.winner}
-          </h1>
-          </div>
+    <article className="pt-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <PlayerPhoto name={winnerData.winner} size="xs" />
+          <p className="min-w-0 truncate text-sm">
+            <span className="kicker mr-2">Latest winner · {winnerData.tournament}</span>
+            <span
+              className="font-display text-lg font-extrabold text-foreground"
+              style={{ fontStretch: "112%" }}
+            >
+              {winnerData.winner}
+            </span>
+          </p>
         </div>
-        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-        <dl className="flex gap-8 text-sm">
+        <dl className="flex items-baseline gap-4 text-sm">
           {winnerData.score && (
-            <div>
-              <dt className="text-muted-foreground">To par</dt>
-              <dd className="figures mt-0.5 text-2xl font-bold text-flag">
-                {winnerData.score}
-              </dd>
+            <div className="flex items-baseline gap-1.5">
+              <dt className="sr-only">To par</dt>
+              <dd className="figures text-base font-bold text-flag">{winnerData.score}</dd>
             </div>
           )}
           {winnerData.date && (
-            <div>
-              <dt className="text-muted-foreground">Won</dt>
-              <dd className="mt-1.5 text-base font-medium text-foreground">
-                {winnerData.date}
-              </dd>
+            <div className="flex items-baseline gap-1.5">
+              <dt className="sr-only">Won</dt>
+              <dd className="text-muted-foreground">{winnerData.date}</dd>
             </div>
           )}
         </dl>
@@ -187,7 +178,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
             onClick={() => setShowEquipment(!showEquipment)}
             aria-expanded={showEquipment}
             aria-controls="winner-bag"
-            className="relative inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
+            className="relative inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <span
               className="relative inline-block overflow-hidden whitespace-nowrap transition-[width] duration-300 ease-out motion-reduce:transition-none"
@@ -214,11 +205,10 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
               {closedLabel}
             </span>
             <ChevronDown
-              className={`h-4 w-4 transition-transform ${showEquipment ? "rotate-180" : ""}`}
+              className={`h-3.5 w-3.5 transition-transform ${showEquipment ? "rotate-180" : ""}`}
             />
           </button>
         )}
-        </div>
       </div>
 
       {witbItems.length > 0 && (
@@ -229,7 +219,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
           inert={!showEquipment}
           className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none ${
             showEquipment
-              ? "mt-8 grid-rows-[1fr] opacity-100"
+              ? "mt-5 grid-rows-[1fr] opacity-100"
               : "mt-0 grid-rows-[0fr] opacity-0"
           }`}
         >
