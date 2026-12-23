@@ -167,7 +167,7 @@ describe('ClubLeaderboard', () => {
 
     await waitFor(() => {
       expect(screen.getByText('TSR3')).toBeInTheDocument();
-      expect(screen.getByText('Trusted by 30% of Tour Players')).toBeInTheDocument();
+      expect(screen.getByText('In 30% of tour bags')).toBeInTheDocument();
       expect(screen.queryByText('i230')).not.toBeInTheDocument();
     });
   });
@@ -220,8 +220,8 @@ describe('ClubLeaderboard', () => {
     await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(screen.getByRole('option', { name: 'Driver' }));
 
-    const shopNowButton = await screen.findByRole('button', { name: /shop now/i });
-    await userEvent.click(shopNowButton);
+    const brandSiteButton = await screen.findByRole('button', { name: /brand site/i });
+    await userEvent.click(brandSiteButton);
 
     expect(mockOpen).toHaveBeenCalledWith('https://titleist.com', '_blank');
 

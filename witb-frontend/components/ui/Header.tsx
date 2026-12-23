@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LoginButton } from "@/components/auth/LoginButton";
 import { MobileMenu } from "@/components/ui/MobileMenu";
@@ -13,11 +14,16 @@ type HeaderProps = {
   onSearch: (query: string) => void;
 };
 
+const NAV_LINKS = [
+  { href: "/", label: "Rankings" },
+  { href: "/changes", label: "Changes" },
+];
+
 export default function Header({ onSearch }: HeaderProps) {
   const [query, setQuery] = useState("");
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user } = useAuth();
+  const pathname = usePathname();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
@@ -29,57 +35,78 @@ export default function Header({ onSearch }: HeaderProps) {
     onSearch("");
   };
 
+  const searchField = (
+    <div className="relative w-full">
+      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <input
+        type="text"
+        value={query}
+        onChange={handleChange}
+        placeholder="Player, brand or model"
+        aria-label="Search players or equipment"
+        className="block w-full rounded-md border-0 bg-muted py-2 pl-8 pr-7 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus-visible:outline-none"
+      />
+      {query && (
+        <button
+          onClick={clearSearch}
+          aria-label="Clear search"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  );
+
   return (
-    <header className="sticky top-0 z-50 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 shadow-sm">
-      <div className="mx-auto px-4 sm:px-6">
-        {/* Mobile-first layout */}
-        <div className="flex items-center justify-between h-16">
-          {/* Mobile: Logo only */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            {/* Logo - always visible */}
-            <Link href="/" className="hover:opacity-80 transition-opacity">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-[2px]">
+      <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-6">
+          <div className="flex items-baseline gap-8">
+            <Link href="/" className="flex items-baseline gap-2">
+              <span
+                className="font-display text-2xl font-extrabold leading-none text-foreground"
+                style={{ fontStretch: "125%" }}
+              >
                 WITB
-              </h1>
+              </span>
+              <span className="hidden text-sm text-muted-foreground lg:inline">
+                Tour bags, club by club
+              </span>
             </Link>
+
+            <nav className="hidden items-baseline gap-5 md:flex">
+              {NAV_LINKS.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`text-sm font-medium underline-offset-[6px] transition-colors ${
+                      isActive
+                        ? "text-foreground underline decoration-flag decoration-[1.5px]"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
 
-          {/* Desktop: Search + Actions */}
-          <div className="hidden md:flex items-center gap-4 flex-1 justify-center max-w-2xl mx-8">
-            <div className="relative flex-1 max-w-lg">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                value={query}
-                onChange={handleChange}
-                placeholder="Search players or equipment..."
-                className="block w-full pl-10 pr-10 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:border-transparent shadow-sm text-sm"
-              />
-              {query && (
-                <button
-                  onClick={clearSearch}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                >
-                  <X className="h-4 w-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
-                </button>
-              )}
-            </div>
-          </div>
+          <div className="hidden max-w-xs flex-1 md:block">{searchField}</div>
 
-          {/* Actions - always visible on desktop */}
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+          <div className="hidden shrink-0 items-center gap-2 md:flex">
             <LoginButton />
             <ThemeToggle />
           </div>
 
-          {/* Mobile: Actions + Hamburger */}
-          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
+          <div className="flex shrink-0 items-center gap-1 md:hidden">
             {user ? (
               <>
                 <ThemeToggle />
-                {/* Hamburger Menu - Mobile Only, Authenticated Users, Right Side */}
                 <AnimatedHamburger
                   isOpen={isMobileMenuOpen}
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -95,37 +122,29 @@ export default function Header({ onSearch }: HeaderProps) {
           </div>
         </div>
 
-        {/* Mobile: Full-width search bar */}
-        <div className="md:hidden pb-4">
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-gray-400" />
-            </div>
-            <input
-              type="text"
-              value={query}
-              onChange={handleChange}
-              onFocus={() => setIsSearchFocused(true)}
-              onBlur={() => setIsSearchFocused(false)}
-              placeholder="Search players or equipment..."
-              className={`block w-full pl-12 pr-12 py-4 border-2 rounded-2xl bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none text-base transition-all duration-200 ${
-                isSearchFocused
-                  ? "border-emerald-500 dark:border-emerald-400 bg-white dark:bg-gray-900 shadow-lg"
-                  : "border-gray-200 dark:border-gray-700"
-              }`}
-            />
-            {query && (
-              <button
-                onClick={clearSearch}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center"
-              >
-                <X className="h-5 w-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
-              </button>
-            )}
-          </div>
+        <div className="flex items-center gap-5 pb-3 md:hidden">
+          <nav className="flex shrink-0 items-baseline gap-4">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`text-sm font-medium underline-offset-[5px] ${
+                    isActive
+                      ? "text-foreground underline decoration-flag decoration-[1.5px]"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+          {searchField}
         </div>
 
-        {/* Mobile Menu */}
         <MobileMenu
           isOpen={isMobileMenuOpen}
           onClose={() => setIsMobileMenuOpen(false)}

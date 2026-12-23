@@ -77,7 +77,6 @@ describe('WITBItemList', () => {
   test('shows empty state when no items provided', () => {
     render(<WITBItemList items={[]} />)
 
-    expect(screen.getByText('⛳')).toBeInTheDocument()
     expect(screen.getByText('No equipment data available')).toBeInTheDocument()
   })
 

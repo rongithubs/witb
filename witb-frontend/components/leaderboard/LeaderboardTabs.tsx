@@ -25,25 +25,25 @@ export function LeaderboardTabs({
 
   return (
     <div className="w-full">
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+      <div className="flex items-center justify-between gap-3 py-2">
+        <label className="shrink-0 text-xs text-muted-foreground">
           Filter by Category
         </label>
         <Select value={selectedCategory} onValueChange={onCategoryChange}>
-          <SelectTrigger className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+          <SelectTrigger size="sm" className="h-8 w-40 border-input bg-transparent shadow-none">
             <SelectValue placeholder="Select category">
               {getDisplayValue(selectedCategory)}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-            <SelectItem value="all" className="hover:bg-gray-50 dark:hover:bg-gray-700">
+          <SelectContent>
+            <SelectItem value="all">
               All Categories
             </SelectItem>
             {availableCategories.map(category => (
               <SelectItem 
                 key={category} 
                 value={category}
-                className="hover:bg-gray-50 dark:hover:bg-gray-700"
+               
               >
                 {category}
               </SelectItem>

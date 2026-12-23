@@ -12,13 +12,19 @@ interface PriceButtonProps {
   variant?: 'default' | 'outline' | 'ghost';
   size?: 'default' | 'sm' | 'lg';
   className?: string;
+  /**
+   * Render your own clickable surface (such as a whole club tile) instead of
+   * the default button. Receives the current price label.
+   */
+  renderTrigger?: (priceLabel: string, isLoading: boolean) => React.ReactNode;
 }
 
 export function PriceButton({ 
   witbItem, 
   variant = 'outline', 
   size = 'sm',
-  className = ''
+  className = '',
+  renderTrigger,
 }: PriceButtonProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { priceSummary, searchResponse, isLoading, hasError, fetchPriceData } = useEBayPricing(witbItem);
@@ -63,6 +69,36 @@ export function PriceButton({
     return `${formatPrice(priceSummary.minPrice)} - ${formatPrice(priceSummary.maxPrice)}`;
   };
 
+  const modal = (
+    <PricingModal
+      isOpen={isModalOpen}
+      onClose={() => setIsModalOpen(false)}
+      witbItem={witbItem}
+      initialPriceSummary={priceSummary}
+      initialSearchResponse={searchResponse}
+    />
+  );
+
+  if (renderTrigger) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={handlePriceCheck}
+          disabled={isLoading}
+          className={className}
+          title={`Check current eBay prices for ${witbItem.brand} ${witbItem.model}`}
+        >
+          {renderTrigger(
+            isLoading ? 'Loading...' : priceSummary ? formatPriceRange() : 'See prices',
+            isLoading,
+          )}
+        </button>
+        {modal}
+      </>
+    );
+  }
+
   return (
     <>
       <Button
@@ -71,34 +107,26 @@ export function PriceButton({
         size={size}
         disabled={isLoading}
         className={`
-          transition-all duration-200 
-          hover:scale-105 hover:shadow-sm
-          ${hasError ? 'border-red-200 hover:border-red-300 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20 text-red-700 dark:text-red-300' : 
-            variant === 'outline' ? 'border-emerald-200 hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-800 dark:hover:bg-emerald-900/20' : ''}
+          h-7 px-2 font-mono
+          ${hasError ? 'text-destructive' : ''}
           ${className}
         `}
         title={hasError ? `Error loading prices - click to retry` : `Check current eBay prices for ${witbItem.brand} ${witbItem.model}`}
       >
         <div className="flex items-center gap-1.5">
           {isLoading && (
-            <Loader2 className={`${size === 'sm' ? 'h-3 w-3' : 'h-4 w-4'} animate-spin ${hasError ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`} />
+            <Loader2 className={`${size === 'sm' ? 'h-3 w-3' : 'h-4 w-4'} animate-spin text-muted-foreground`} />
           )}
-          <span className={`${size === 'sm' ? 'text-xs' : 'text-sm'} font-medium`}>
+          <span className={`${size === 'sm' ? 'text-xs' : 'text-sm'} font-medium tabular-nums`}>
             {isLoading ? 'Loading...' : formatPriceRange()}
           </span>
           {!isLoading && (
-            <ExternalLink className={`${size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} text-gray-400`} />
+            <ExternalLink className={`${size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3'} text-muted-foreground`} />
           )}
         </div>
       </Button>
 
-      <PricingModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        witbItem={witbItem}
-        initialPriceSummary={priceSummary}
-        initialSearchResponse={searchResponse}
-      />
+      {modal}
     </>
   );
 }

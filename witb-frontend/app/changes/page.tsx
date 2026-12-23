@@ -3,6 +3,7 @@
 import Header from "@/components/ui/Header";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BagChangeFeed } from "@/components/witb/BagChangeFeed";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useState } from "react";
 
 export default function ChangesPage() {
@@ -10,26 +11,20 @@ export default function ChangesPage() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen bg-background">
         <Header onSearch={setQuery} />
 
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Page Header */}
-          <div className="py-8">
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-              What Changed
-            </h1>
-            <p className="mt-2 text-gray-600 dark:text-gray-400">
-              Recent equipment changes across the pros, newest first
+        <main className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="pb-8 pt-10">
+            <SectionHeading as="h1" size="lg" title="What changed" />
+            <p className="mt-3 max-w-prose text-muted-foreground">
+              Clubs going into and out of tour bags, newest first.
             </p>
           </div>
 
-          {/* Change Feed */}
-          <div className="pb-12">
-            <ErrorBoundary>
-              <BagChangeFeed limit={50} />
-            </ErrorBoundary>
-          </div>
+          <ErrorBoundary>
+            <BagChangeFeed limit={50} bare />
+          </ErrorBoundary>
         </main>
       </div>
     </ErrorBoundary>
