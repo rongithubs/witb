@@ -15,6 +15,8 @@ export type Player = {
   tour: string;
   age?: number;
   ranking?: number;
+  /** Last week's rank: null for a player new to the top 50, absent before rank history exists */
+  previous_ranking?: number | null;
   photo_url?: string;
   last_updated?: string;
   witb_items: WITBItem[];

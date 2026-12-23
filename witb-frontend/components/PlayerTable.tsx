@@ -16,6 +16,7 @@ import heartStyles from "@/components/ui/heartAnimations.module.css";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { RankMovement } from "@/components/ui/RankMovement";
 import { NewTag } from "@/components/ui/NewTag";
 import { useNewInBag } from "@/hooks/useNewInBag";
 import { isNewInBag } from "@/lib/new-in-bag";
@@ -294,8 +295,11 @@ export function PlayerTable({
             <div key={player.id}>
               {/* Mobile row */}
               <div className="flex items-center gap-3 py-2.5 md:hidden">
-                <span className="figures w-8 shrink-0 text-base font-bold leading-none text-foreground">
-                  {player.ranking || "-"}
+                <span className="flex w-8 shrink-0 flex-col items-start gap-1">
+                  <span className="figures text-base font-bold leading-none text-foreground">
+                    {player.ranking || "-"}
+                  </span>
+                  <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
                 <PlayerPhoto name={player.name} size="xs" />
                 <button
@@ -342,8 +346,11 @@ export function PlayerTable({
               <div
                 className={`hidden items-center py-3 ${columns}`}
               >
-                <span className="figures text-lg font-bold leading-none text-foreground">
-                  {player.ranking ?? "-"}
+                <span className="flex flex-col items-start gap-1">
+                  <span className="figures text-lg font-bold leading-none text-foreground">
+                    {player.ranking ?? "-"}
+                  </span>
+                  <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
 
                 <div className="flex min-w-0 items-center gap-3">
