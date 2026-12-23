@@ -17,6 +17,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { RankMovement } from "@/components/ui/RankMovement";
+import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { NewTag } from "@/components/ui/NewTag";
 import { useNewInBag } from "@/hooks/useNewInBag";
 import { isNewInBag } from "@/lib/new-in-bag";
@@ -444,10 +445,12 @@ export function PlayerTable({
                     </p>
                   ) : (
                     <>
-                      <ul className="divide-y divide-border md:hidden">
-                        {player.witb_items.map((club, index) => (
+                      <CollapsibleClubGroups
+                        className="md:hidden"
+                        items={player.witb_items}
+                        renderItem={(club, index) => (
                           <li
-                            key={index}
+                            key={`${club.category}-${club.model}-${index}`}
                             className="flex items-start justify-between gap-3 py-2.5"
                           >
                             <div className="min-w-0">
@@ -473,8 +476,8 @@ export function PlayerTable({
                               size="sm"
                             />
                           </li>
-                        ))}
-                      </ul>
+                        )}
+                      />
 
                       <div className="hidden overflow-x-auto md:block">
                         <table className="w-full text-sm">

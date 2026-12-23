@@ -8,6 +8,7 @@ import { groupClubs } from "@/lib/club-groups";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { NewTag } from "@/components/ui/NewTag";
+import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { GolfBagIcon } from "@/components/ui/GolfBagIcon";
 import { ClubImage } from "@/components/ui/ClubImage";
 import { ClubSilhouette } from "@/components/ui/ClubSilhouette";
@@ -140,6 +141,31 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
   const newInBag = useNewInBag();
   const { player } = spot;
 
+  const renderClub = (item: WITBItem) => (
+    <PriceButton
+      witbItem={item}
+      className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition duration-200 hover:-translate-y-0.5 hover:bg-flag/10 hover:shadow-[0_6px_16px_-10px_var(--flag)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag disabled:opacity-70 motion-reduce:transform-none"
+      renderTrigger={() => (
+        <>
+          <ClubThumb item={item} />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-sm">
+              <span className="truncate font-semibold text-foreground">{item.model}</span>
+              {isNewInBag(newInBag, player.name, item) && <NewTag />}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {[item.category, item.brand, item.loft].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          <ChevronRight
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-muted-foreground/40 md:hidden"
+          />
+        </>
+      )}
+    />
+  );
+
   return (
     <section
       id={`podium-bag-${player.id}`}
@@ -168,43 +194,29 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
             {player.witb_items.length === 0 ? (
               <p className="text-sm text-muted-foreground">No equipment data available</p>
             ) : (
-              <div className="grid gap-8 md:grid-cols-3">
-                {groupClubs(player.witb_items).map((group) => (
-                  <div key={group.title}>
-                    <p className="mb-3 font-display text-base font-bold text-foreground" style={{ fontStretch: "110%" }}>
-                      {group.title}
-                    </p>
-                    <ul className="space-y-1">
-                      {group.items.map((item, index) => (
-                        <li key={`${item.category}-${item.model}-${index}`}>
-                          <PriceButton
-                            witbItem={item}
-                            className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition duration-200 hover:-translate-y-0.5 hover:bg-flag/10 hover:shadow-[0_6px_16px_-10px_var(--flag)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag disabled:opacity-70 motion-reduce:transform-none"
-                            renderTrigger={() => (
-                              <>
-                                <ClubThumb item={item} />
-                                <span className="min-w-0 flex-1">
-                                  <span className="flex items-center gap-1.5 text-sm">
-                                    <span className="truncate font-semibold text-foreground">{item.model}</span>
-                                    {isNewInBag(newInBag, player.name, item) && <NewTag />}
-                                  </span>
-                                  <span className="block truncate text-xs text-muted-foreground">
-                                    {[item.category, item.brand, item.loft].filter(Boolean).join(" · ")}
-                                  </span>
-                                </span>
-                                <ChevronRight
-                                  aria-hidden="true"
-                                  className="h-4 w-4 shrink-0 text-muted-foreground/40 md:hidden"
-                                />
-                              </>
-                            )}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              <>
+                <CollapsibleClubGroups
+                  className="md:hidden"
+                  items={player.witb_items}
+                  renderItem={(item, index) => (
+                    <li key={`${item.category}-${item.model}-${index}`}>{renderClub(item)}</li>
+                  )}
+                />
+                <div className="hidden gap-8 md:grid md:grid-cols-3">
+                  {groupClubs(player.witb_items).map((group) => (
+                    <div key={group.title}>
+                      <p className="mb-3 font-display text-base font-bold text-foreground" style={{ fontStretch: "110%" }}>
+                        {group.title}
+                      </p>
+                      <ul className="space-y-1">
+                        {group.items.map((item, index) => (
+                          <li key={`${item.category}-${item.model}-${index}`}>{renderClub(item)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>
