@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TopThreePodium } from '../TopThreePodium';
 import type { Player } from '@/types/schemas';
@@ -43,5 +43,17 @@ describe('TopThreePodium', () => {
     await user.click(screen.getByRole('button', { name: "Open Alpha Golfer's bag, 1 clubs" }));
 
     expect(bagOf('Alpha Golfer').getAttribute('aria-hidden')).toBe('false');
+  });
+
+  test('opening a bag scrolls it into view, so phones see it below the three players', async () => {
+    const scrollIntoView = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    const user = userEvent.setup();
+    render(<TopThreePodium />);
+
+    await user.click(screen.getByRole('button', { name: "Open Charlie Golfer's bag" }));
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.contexts[0]).toBe(bagOf('Charlie Golfer'));
   });
 });
