@@ -16,6 +16,7 @@ aiosqlite  # for async SQLite support
 
 # HTTP requests & scraping
 httpx
+aiohttp
 beautifulsoup4
 lxml
 scrapingbee
