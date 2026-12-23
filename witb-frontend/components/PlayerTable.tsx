@@ -16,6 +16,9 @@ import heartStyles from "@/components/ui/heartAnimations.module.css";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { NewTag } from "@/components/ui/NewTag";
+import { useNewInBag } from "@/hooks/useNewInBag";
+import { isNewInBag } from "@/lib/new-in-bag";
 
 interface PlayerTableProps {
   players: Player[];
@@ -41,6 +44,7 @@ export function PlayerTable({
     playersResponse?.system_info,
   );
   const { user } = useAuth();
+  const newInBag = useNewInBag();
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
   const [togglingFavorites, setTogglingFavorites] = useState<Set<string>>(
     new Set(),
@@ -445,6 +449,7 @@ export function PlayerTable({
                               <p className="flex items-center gap-2 text-sm text-foreground">
                                 <BrandMark brand={club.brand} />
                                 <span className="truncate">{club.model}</span>
+                                {isNewInBag(newInBag, player.name, club) && <NewTag />}
                               </p>
                               {(club.loft || club.shaft) && (
                                 <p className="truncate text-xs text-muted-foreground">
@@ -477,7 +482,12 @@ export function PlayerTable({
                           </thead>
                           <tbody className="divide-y divide-border">
                             {player.witb_items.map((club, index) => (
-                              <tr key={index} className="align-top">
+                              <tr
+                                key={index}
+                                className={`align-top ${
+                                  isNewInBag(newInBag, player.name, club) ? "bg-flag/5" : ""
+                                }`}
+                              >
                                 <td className="py-2 pr-4 font-medium text-foreground">
                                   {club.category}
                                 </td>
@@ -486,7 +496,10 @@ export function PlayerTable({
                                   <span className="sr-only">{club.brand}</span>
                                 </td>
                                 <td className="py-2 pr-4 text-foreground">
-                                  {club.model}
+                                  <span className="inline-flex items-center gap-2">
+                                    {club.model}
+                                    {isNewInBag(newInBag, player.name, club) && <NewTag />}
+                                  </span>
                                 </td>
                                 <td className="figures py-2 pr-4 text-muted-foreground">
                                   {club.loft || "-"}

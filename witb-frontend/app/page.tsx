@@ -3,6 +3,7 @@
 import Header from "@/components/ui/Header";
 import TournamentWinnerWithBag from "@/components/TournamentWinnerWithBag";
 import { ClubLeaderboard } from "@/components/ClubLeaderboard";
+import { TopThreePodium } from "@/components/TopThreePodium";
 import { BagChangeFeed } from "@/components/witb/BagChangeFeed";
 import { useState } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -36,6 +37,10 @@ export default function Home() {
             </ErrorBoundary>
           </section>
 
+          <ErrorBoundary>
+            <TopThreePodium />
+          </ErrorBoundary>
+
           <div className="mt-12 space-y-14 lg:grid lg:grid-cols-12 lg:gap-12 lg:space-y-0">
             <section className="lg:col-span-8 xl:col-span-9">
               {!user && (
@@ -58,10 +63,10 @@ export default function Home() {
             <aside className="lg:col-span-4 xl:col-span-3">
               <div className="space-y-12 lg:sticky lg:top-20">
                 <ErrorBoundary>
-                  <BagChangeFeed limit={5} showViewAll />
+                  <ClubLeaderboard />
                 </ErrorBoundary>
                 <ErrorBoundary>
-                  <ClubLeaderboard />
+                  <BagChangeFeed limit={5} showViewAll />
                 </ErrorBoundary>
               </div>
             </aside>

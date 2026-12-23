@@ -7,7 +7,7 @@ import {
 
 type PlayerPhotoProps = {
   name: string;
-  size?: "sm" | "lg";
+  size?: "sm" | "lg" | "xl";
   /** Show the photographer and license under the photo */
   showCredit?: boolean;
 };
@@ -15,6 +15,7 @@ type PlayerPhotoProps = {
 const SIZES = {
   sm: { box: "h-12 w-12", px: 48, text: "text-sm" },
   lg: { box: "h-20 w-20 sm:h-24 sm:w-24", px: 96, text: "text-2xl" },
+  xl: { box: "h-28 w-28 sm:h-32 sm:w-32", px: 128, text: "text-3xl" },
 };
 
 /**
@@ -37,7 +38,7 @@ export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhot
   }
 
   return (
-    <figure className="flex shrink-0 flex-col items-start gap-1">
+    <figure className={`flex shrink-0 flex-col gap-1 ${size === "xl" ? "items-center text-center" : "items-start"}`}>
       <span className={`${s.box} block overflow-hidden rounded-full ring-1 ring-border`}>
         <Image
           src={photo.imageUrl}

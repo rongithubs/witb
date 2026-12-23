@@ -11,6 +11,9 @@ import { ClubImage } from "@/components/ui/ClubImage";
 import { ClubSilhouette } from "@/components/ui/ClubSilhouette";
 import { getClubHeadImagePath } from "@/lib/image-utils";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { NewTag } from "@/components/ui/NewTag";
+import { useNewInBag } from "@/hooks/useNewInBag";
+import { isNewInBag } from "@/lib/new-in-bag";
 
 type TournamentWinner = {
   winner: string;
@@ -22,6 +25,7 @@ type TournamentWinner = {
 
 const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   const [showEquipment, setShowEquipment] = useState(false);
+  const newInBag = useNewInBag();
   // The button label changes length when the bag opens, which shifts the
   // score and button sideways. Measure both labels so the width can ease
   // between them instead of jumping.
@@ -144,14 +148,14 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   }
 
   return (
-    <article className="pb-4 pt-8">
+    <article className="pt-6">
       <div className="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="flex min-w-0 items-end gap-5">
-          <PlayerPhoto name={winnerData.winner} size="lg" />
+          <PlayerPhoto name={winnerData.winner} />
           <div className="min-w-0">
           <p className="kicker">Latest winner · {winnerData.tournament}</p>
           <h1
-            className="mt-2 font-display text-5xl font-extrabold leading-[0.95] text-foreground sm:text-6xl"
+            className="mt-1 font-display text-3xl font-extrabold leading-[0.95] text-foreground sm:text-4xl"
             style={{ fontStretch: "115%" }}
           >
             {winnerData.winner}
@@ -163,7 +167,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
           {winnerData.score && (
             <div>
               <dt className="text-muted-foreground">To par</dt>
-              <dd className="figures mt-0.5 text-3xl font-bold text-flag">
+              <dd className="figures mt-0.5 text-2xl font-bold text-flag">
                 {winnerData.score}
               </dd>
             </div>
@@ -242,7 +246,11 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
                 <li key={index}>
                   <PriceButton
                     witbItem={item}
-                    className="tile group flex h-full w-full flex-col p-4 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    className={`tile group flex h-full w-full flex-col p-4 text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring ${
+                      isNewInBag(newInBag, winnerData.winner, item)
+                        ? "bg-flag/5 ring-flag/50"
+                        : ""
+                    }`}
                     renderTrigger={(priceLabel) => (
                       <>
                         <span className="flex w-full items-center justify-between gap-2">
@@ -268,8 +276,11 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
                             />
                           )}
                         </span>
-                        <span className="block w-full truncate font-semibold text-foreground">
-                          {item.model}
+                        <span className="flex w-full items-center gap-2">
+                          <span className="truncate font-semibold text-foreground">
+                            {item.model}
+                          </span>
+                          {isNewInBag(newInBag, winnerData.winner, item) && <NewTag />}
                         </span>
                         <span className="flex w-full items-baseline justify-between gap-2">
                           <span className="truncate text-xs text-muted-foreground">
