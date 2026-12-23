@@ -1,7 +1,6 @@
 """User WITB service for business logic following CLAUDE.md O-4."""
 
 import logging
-from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession

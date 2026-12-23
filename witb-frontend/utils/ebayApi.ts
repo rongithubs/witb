@@ -1,4 +1,4 @@
-import { EBaySearchResponse, EBaySearchParams, EBayProduct } from '@/types/schemas';
+import { EBaySearchResponse, EBaySearchParams } from '@/types/schemas';
 import { generateMockEBayResponse } from './mockEBayData';
 
 const API_BASE_URL = process.env.NODE_ENV === 'production' 
@@ -75,28 +75,6 @@ class EBayApiService {
     }
   }
 
-  async getProductDetails(productId: string): Promise<EBayProduct> {
-    try {
-      const url = `${API_BASE_URL}/ebay/product/${productId}`;
-      
-      const response = await this.fetchWithTimeout(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`eBay API error: ${response.status}`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.warn('eBay product details API call failed:', error);
-      throw error;
-    }
-  }
-
   // Helper method to search for specific WITB equipment
   async searchForWITBItem(brand: string, model: string, category?: string): Promise<EBaySearchResponse> {
     // Clean up the model name for better search results
@@ -113,49 +91,7 @@ class EBayApiService {
       limit: 20,
     });
   }
-
-  // Get price summary for quick display
-  async getPriceSummary(brand: string, model: string, category?: string): Promise<{
-    minPrice: number;
-    maxPrice: number;
-    averagePrice: number;
-    listingCount: number;
-  }> {
-    try {
-      const response = await this.searchForWITBItem(brand, model, category);
-      
-      if (response.products.length === 0) {
-        return {
-          minPrice: 0,
-          maxPrice: 0,
-          averagePrice: 0,
-          listingCount: 0,
-        };
-      }
-
-      const prices = response.products.map(p => p.price_info.current_price);
-      
-      return {
-        minPrice: Math.min(...prices),
-        maxPrice: Math.max(...prices),
-        averagePrice: Math.round(prices.reduce((sum, price) => sum + price, 0) / prices.length),
-        listingCount: response.products.length,
-      };
-    } catch (error) {
-      console.warn('Error getting price summary:', error);
-      return {
-        minPrice: 0,
-        maxPrice: 0,
-        averagePrice: 0,
-        listingCount: 0,
-      };
-    }
-  }
-
 }
 
 // Export singleton instance
 export const ebayApi = new EBayApiService();
-
-// Export the class for potential custom instances
-export default EBayApiService;

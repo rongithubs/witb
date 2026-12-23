@@ -19,6 +19,7 @@ import {
 import { Filter } from "lucide-react";
 import { WITBItem, EBaySearchResponse } from "@/types/schemas";
 import { ebayApi } from "@/utils/ebayApi";
+import { formatUsd, PriceSummary, summarizePrices } from "@/lib/pricing";
 import { PriceCard } from "./PriceCard";
 import { PricingSkeleton } from "./PricingSkeleton";
 
@@ -26,12 +27,7 @@ interface PricingModalProps {
   isOpen: boolean;
   onClose: () => void;
   witbItem: WITBItem;
-  initialPriceSummary?: {
-    minPrice: number;
-    maxPrice: number;
-    averagePrice: number;
-    listingCount: number;
-  } | null;
+  initialPriceSummary?: PriceSummary | null;
   initialSearchResponse?: EBaySearchResponse | null;
 }
 
@@ -91,13 +87,6 @@ export function PricingModal({
     }
   }, [isOpen, witbItem]);
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(price);
-  };
-
   const filteredAndSortedProducts = () => {
     if (!searchResponse) return [];
 
@@ -129,30 +118,16 @@ export function PricingModal({
     return products;
   };
 
-  const getPriceStats = () => {
+  const getPriceStats = (): PriceSummary | null => {
     const products = filteredAndSortedProducts();
     if (products.length === 0) {
       // Use initial summary if available and no filtered products
       if (initialPriceSummary && initialPriceSummary.listingCount > 0) {
-        return {
-          min: initialPriceSummary.minPrice,
-          max: initialPriceSummary.maxPrice,
-          average: initialPriceSummary.averagePrice,
-          count: initialPriceSummary.listingCount,
-        };
+        return initialPriceSummary;
       }
       return null;
     }
-
-    const prices = products.map((p) => p.price_info.current_price);
-    return {
-      min: Math.min(...prices),
-      max: Math.max(...prices),
-      average: Math.round(
-        prices.reduce((sum, price) => sum + price, 0) / prices.length,
-      ),
-      count: products.length,
-    };
+    return summarizePrices(products);
   };
 
   const priceStats = getPriceStats();
@@ -193,7 +168,7 @@ export function PricingModal({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
               <div className="text-center py-2 px-3 bg-accent rounded">
                 <div className="text-lg font-bold text-flag">
-                  {formatPrice(priceStats.min)}
+                  {formatUsd(priceStats.minPrice)}
                 </div>
                 <div className="text-xs text-flag font-medium">
                   Lowest
@@ -201,7 +176,7 @@ export function PricingModal({
               </div>
               <div className="text-center py-2 px-3 bg-accent rounded">
                 <div className="text-lg font-bold text-flag">
-                  {formatPrice(priceStats.max)}
+                  {formatUsd(priceStats.maxPrice)}
                 </div>
                 <div className="text-xs text-flag font-medium">
                   Highest
@@ -209,7 +184,7 @@ export function PricingModal({
               </div>
               <div className="text-center py-2 px-3 bg-purple-50 dark:bg-purple-900/20 rounded">
                 <div className="text-lg font-bold text-purple-600 dark:text-purple-400">
-                  {formatPrice(priceStats.average)}
+                  {formatUsd(priceStats.averagePrice)}
                 </div>
                 <div className="text-xs text-purple-700 dark:text-purple-300 font-medium">
                   Average
@@ -217,7 +192,7 @@ export function PricingModal({
               </div>
               <div className="text-center py-2 px-3 bg-muted rounded">
                 <div className="text-lg font-bold text-muted-foreground">
-                  {priceStats.count}
+                  {priceStats.listingCount}
                 </div>
                 <div className="text-xs text-muted-foreground font-medium">
                   Listings

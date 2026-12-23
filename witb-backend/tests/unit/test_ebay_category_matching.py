@@ -1,7 +1,7 @@
 """Tests for EBay service following CLAUDE.md T-3 pattern."""
 
 import pytest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import schemas

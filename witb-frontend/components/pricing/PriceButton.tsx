@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { WITBItem } from '@/types/schemas';
 import { useEBayPricing } from '@/hooks/useEBayPricing';
+import { formatUsd } from '@/lib/pricing';
 import { PricingModal } from './PricingModal';
 
 interface PriceButtonProps {
@@ -41,13 +42,7 @@ export function PriceButton({
     setIsModalOpen(true);
   };
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0
-    }).format(price);
-  };
+  const formatPrice = (price: number) => formatUsd(price, { wholeDollars: true });
 
   const formatPriceRange = () => {
     if (hasError) {

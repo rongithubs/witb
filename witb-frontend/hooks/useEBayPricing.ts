@@ -1,13 +1,7 @@
 import { useState, useCallback } from 'react';
-import { WITBItem, EBaySearchResponse, EBayProduct } from '@/types/schemas';
+import { WITBItem, EBaySearchResponse } from '@/types/schemas';
 import { ebayApi } from '@/utils/ebayApi';
-
-export type PriceSummary = {
-  minPrice: number;
-  maxPrice: number;
-  averagePrice: number;
-  listingCount: number;
-};
+import { EMPTY_PRICE_SUMMARY, PriceSummary, summarizePrices } from '@/lib/pricing';
 
 export type EBayPricingState = {
   priceSummary: PriceSummary | null;
@@ -27,27 +21,6 @@ export function useEBayPricing(witbItem: WITBItem): EBayPricingState & EBayPrici
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  const createEmptySummary = (): PriceSummary => ({
-    minPrice: 0,
-    maxPrice: 0,
-    averagePrice: 0,
-    listingCount: 0,
-  });
-
-  const calculatePriceSummary = (products: EBayProduct[]): PriceSummary => {
-    if (products.length === 0) {
-      return createEmptySummary();
-    }
-    
-    const prices = products.map(p => p.price_info.current_price);
-    return {
-      minPrice: Math.min(...prices),
-      maxPrice: Math.max(...prices),
-      averagePrice: Math.round(prices.reduce((sum, price) => sum + price, 0) / prices.length),
-      listingCount: products.length,
-    };
-  };
-
   const fetchPriceData = useCallback(async () => {
     if (isLoading) return; // Prevent concurrent requests
 
@@ -62,11 +35,11 @@ export function useEBayPricing(witbItem: WITBItem): EBayPricingState & EBayPrici
       );
       
       setSearchResponse(response);
-      setPriceSummary(calculatePriceSummary(response.products));
+      setPriceSummary(summarizePrices(response.products));
     } catch (error) {
       console.error('Error fetching price data:', error);
       setHasError(true);
-      setPriceSummary(createEmptySummary());
+      setPriceSummary({ ...EMPTY_PRICE_SUMMARY });
       setSearchResponse(null);
     } finally {
       setIsLoading(false);

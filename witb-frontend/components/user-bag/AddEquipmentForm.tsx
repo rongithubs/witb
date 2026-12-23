@@ -62,14 +62,17 @@ export function AddEquipmentForm({
 
       await api.post("/user-bag", submitData);
       onSuccess();
-    } catch (err: any) {
-      setError(err.response?.data?.detail || "Failed to add equipment");
+    } catch {
+      setError("Failed to add equipment");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleInputChange = (field: keyof UserWITBItemCreate, value: any) => {
+  const handleInputChange = <K extends keyof UserWITBItemCreate>(
+    field: K,
+    value: UserWITBItemCreate[K],
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 

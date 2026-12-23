@@ -36,8 +36,6 @@ google-generativeai
 # Headless browser for sites that block plain HTTP requests
 playwright
 
-# Scheduling
-apscheduler>=3.10.0
 
 # Authentication with Supabase
 supabase>=2.10.0

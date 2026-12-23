@@ -1,7 +1,7 @@
 """Auth dependencies for FastAPI following CLAUDE.md FA-3."""
 
 from typing import Optional
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,7 +9,6 @@ import schemas
 from auth.service import AuthService
 from custom_types import SupabaseUserId
 from dependencies import get_db
-
 
 security = HTTPBearer(auto_error=False)
 
@@ -55,27 +54,3 @@ async def get_current_user_from_db(
     )
 
     return user
-
-
-async def get_optional_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
-    db: AsyncSession = Depends(get_db),
-) -> Optional[schemas.User]:
-    """Get current user if authenticated, None otherwise."""
-    if not credentials:
-        return None
-
-    try:
-        auth_service = AuthService(db)
-        auth_user = auth_service.verify_jwt_token(credentials.credentials)
-
-        user = await auth_service.get_or_create_user(
-            supabase_user_id=SupabaseUserId(auth_user.supabase_user_id),
-            user_data={
-                "email": auth_user.email,
-                "phone": auth_user.phone,
-            },
-        )
-        return user
-    except (ValueError, HTTPException):
-        return None

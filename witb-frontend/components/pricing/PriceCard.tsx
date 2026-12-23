@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Star, MapPin, Truck } from 'lucide-react';
 import { EBayProduct } from '@/types/schemas';
+import { formatUsd } from '@/lib/pricing';
 
 interface PriceCardProps {
   product: EBayProduct;
@@ -13,13 +14,6 @@ interface PriceCardProps {
 export function PriceCard({ product, className = '' }: PriceCardProps) {
   const handleViewListing = () => {
     window.open(product.listing_url, '_blank', 'noopener,noreferrer');
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
   };
 
   const getConditionColor = (condition: string) => {
@@ -87,7 +81,7 @@ export function PriceCard({ product, className = '' }: PriceCardProps) {
         <div className="flex items-baseline justify-between">
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-bold text-flag">
-              {formatPrice(product.price_info.current_price)}
+              {formatUsd(product.price_info.current_price)}
             </span>
             {product.price_info.currency !== 'USD' && (
               <span className="text-sm text-muted-foreground">{product.price_info.currency}</span>
@@ -96,7 +90,7 @@ export function PriceCard({ product, className = '' }: PriceCardProps) {
           {product.price_info.buy_it_now_price && 
            product.price_info.buy_it_now_price !== product.price_info.current_price && (
             <span className="text-sm text-muted-foreground line-through">
-              {formatPrice(product.price_info.buy_it_now_price)}
+              {formatUsd(product.price_info.buy_it_now_price)}
             </span>
           )}
         </div>
@@ -105,7 +99,7 @@ export function PriceCard({ product, className = '' }: PriceCardProps) {
           <div className="flex items-center gap-1 mt-1">
             <Truck className="h-3 w-3 text-muted-foreground" />
             <span className="text-sm text-muted-foreground">
-              +{formatPrice(product.price_info.shipping_cost)} shipping
+              +{formatUsd(product.price_info.shipping_cost)} shipping
             </span>
           </div>
         )}

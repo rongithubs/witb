@@ -77,31 +77,3 @@ export function getClubHeadImagePath(brandName: string, modelName: string): stri
   
   return null;
 }
-
-/**
- * Check if a brand has a logo available
- */
-export function hasBrandLogo(brandName: string): boolean {
-  return getBrandLogoPath(brandName) !== null;
-}
-
-/**
- * Check if a brand-model combination has a club head image available
- */
-export function hasClubHeadImage(brandName: string, modelName: string): boolean {
-  return getClubHeadImagePath(brandName, modelName) !== null;
-}
-
-/**
- * Get all supported brand names that have logos
- */
-export function getSupportedBrands(): string[] {
-  return Object.keys(BRAND_LOGO_MAP);
-}
-
-/**
- * Get all supported club head combinations
- */
-export function getSupportedClubHeads(): string[] {
-  return Object.keys(CLUB_HEAD_MAP);
-}

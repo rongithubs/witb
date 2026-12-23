@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 import models
-from custom_types import UserId, PlayerId, FavoritePlayerId
+from custom_types import UserId, PlayerId
 
 
 class FavoritePlayerRepository:

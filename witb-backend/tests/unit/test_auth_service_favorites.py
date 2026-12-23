@@ -6,10 +6,9 @@ from uuid import uuid4
 from sqlalchemy.exc import IntegrityError
 
 import schemas
-import models
 from auth.service import AuthService
 from custom_types import UserId, PlayerId
-from exceptions import PlayerNotFoundError, DatabaseOperationError
+from exceptions import PlayerNotFoundError
 
 
 class TestAuthServiceFavorites:

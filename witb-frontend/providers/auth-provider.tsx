@@ -33,11 +33,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('🔍 Auth state changed:', event)
-        console.log('📧 User email:', session?.user?.email)
-        console.log('🎯 Session exists:', !!session)
-        console.log('👤 User exists:', !!session?.user)
-        
         setSession(session)
         setUser(session?.user ?? null)
         setLoading(false)
@@ -48,9 +43,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const signInWithGoogle = async () => {
-    console.log('🚀 Starting Google sign in...')
-    console.log('📍 Redirect URL will be:', `${window.location.origin}/auth/callback`)
-
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -58,9 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     })
     if (error) {
-      console.error('❌ Error signing in with Google:', error.message)
-    } else {
-      console.log('✅ OAuth request initiated successfully')
+      console.error('Error signing in with Google:', error.message)
     }
   }
 

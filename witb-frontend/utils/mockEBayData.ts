@@ -1,7 +1,7 @@
 import { EBayProduct, EBaySearchResponse } from '@/types/schemas';
 
 // Mock eBay data for development and demo purposes
-export const mockGolfEquipment: Record<string, EBayProduct[]> = {
+const mockGolfEquipment: Record<string, EBayProduct[]> = {
   // TaylorMade Products
   'taylormade stealth': [
     {
@@ -338,9 +338,6 @@ export function generateMockEBayResponse(
   const searchParts = [brand?.toLowerCase(), model?.toLowerCase()].filter(Boolean);
   const searchKey = searchParts.join(' ');
   
-  // Debug logging
-  console.log('Mock eBay search:', { brand, model, category, searchKey });
-  
   // Try to find matching products
   let products: EBayProduct[] = [];
   
@@ -374,19 +371,4 @@ export function generateMockEBayResponse(
     per_page: limit,
     search_query: searchQuery,
   };
-}
-
-// Helper function to get realistic price range for equipment type
-export function getEquipmentPriceRange(category: string): { min: number; max: number } {
-  const priceRanges: Record<string, { min: number; max: number }> = {
-    driver: { min: 199, max: 599 },
-    wood: { min: 179, max: 449 },
-    hybrid: { min: 149, max: 299 },
-    iron: { min: 499, max: 1299 },
-    wedge: { min: 99, max: 199 },
-    putter: { min: 149, max: 599 },
-    ball: { min: 29, max: 64 },
-  };
-
-  return priceRanges[category.toLowerCase()] || { min: 50, max: 200 };
 }

@@ -1,7 +1,6 @@
 """Auth service for user authentication following CLAUDE.md O-4."""
 
-import json
-from uuid import UUID, uuid4
+from uuid import UUID
 from typing import Dict, Any
 
 from sqlalchemy import select
@@ -13,7 +12,7 @@ import models
 import schemas
 from custom_types import UserId, SupabaseUserId, PlayerId
 from supabase_client import get_supabase_config
-from exceptions import DatabaseOperationError, PlayerNotFoundError
+from exceptions import DatabaseOperationError
 from repositories.favorite_player_repository import FavoritePlayerRepository
 from services.player_service import PlayerService
 
@@ -68,21 +67,6 @@ class AuthService:
         except Exception as e:
             await self.db.rollback()
             raise DatabaseOperationError("get_or_create_user", str(e))
-
-    async def get_user_by_supabase_id(
-        self, supabase_user_id: SupabaseUserId
-    ) -> schemas.User | None:
-        """Get user by Supabase user ID."""
-        try:
-            result = await self.db.execute(
-                select(models.User).where(
-                    models.User.supabase_user_id == supabase_user_id
-                )
-            )
-            user = result.scalar_one_or_none()
-            return schemas.User.model_validate(user) if user else None
-        except Exception as e:
-            raise DatabaseOperationError("get_user_by_supabase_id", str(e))
 
     def verify_jwt_token(self, token: str) -> schemas.AuthUser:
         """Verify and decode JWT token from Supabase."""

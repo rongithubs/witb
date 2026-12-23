@@ -2,163 +2,90 @@ import { supabase } from './supabase'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
+
 interface ApiResponse<T> {
   data?: T
   error?: string
 }
 
-class ApiClient {
-  private async getAuthHeaders(): Promise<Record<string, string>> {
-    const { data: { session } } = await supabase.auth.getSession()
-    
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  const { data: { session } } = await supabase.auth.getSession()
 
-    if (session?.access_token) {
-      headers.Authorization = `Bearer ${session.access_token}`
-    }
-
-    return headers
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
   }
 
-  async get<T>(endpoint: string): Promise<ApiResponse<T>> {
-    try {
-      const headers = await this.getAuthHeaders()
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method: 'GET',
-        headers,
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        return { error: errorData.detail || 'Request failed' }
-      }
-
-      const data = await response.json()
-      return { data }
-    } catch (error) {
-      return { error: 'Network error' }
-    }
+  if (session?.access_token) {
+    headers.Authorization = `Bearer ${session.access_token}`
   }
 
-  async post<T>(endpoint: string, body?: any): Promise<ApiResponse<T>> {
-    try {
-      const headers = await this.getAuthHeaders()
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method: 'POST',
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-      })
+  return headers
+}
 
-      if (!response.ok) {
-        const errorData = await response.json()
-        return { error: errorData.detail || 'Request failed' }
-      }
+async function request<T>(
+  method: HttpMethod,
+  endpoint: string,
+  body?: unknown,
+): Promise<ApiResponse<T>> {
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method,
+      headers: await getAuthHeaders(),
+      body: body ? JSON.stringify(body) : undefined,
+    })
 
-      const data = await response.json()
-      return { data }
-    } catch (error) {
-      return { error: 'Network error' }
+    if (!response.ok) {
+      const errorData = await response.json()
+      return { error: errorData.detail || 'Request failed' }
     }
-  }
 
-  async put<T>(endpoint: string, body?: any): Promise<ApiResponse<T>> {
-    try {
-      const headers = await this.getAuthHeaders()
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method: 'PUT',
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        return { error: errorData.detail || 'Request failed' }
-      }
-
-      const data = await response.json()
-      return { data }
-    } catch (error) {
-      return { error: 'Network error' }
+    // DELETE usually answers 204 No Content
+    if (
+      method === 'DELETE' &&
+      (response.status === 204 || response.headers.get('content-length') === '0')
+    ) {
+      return { data: undefined as T }
     }
-  }
 
-  async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
-    try {
-      const headers = await this.getAuthHeaders()
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        method: 'DELETE',
-        headers,
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        return { error: errorData.detail || 'Request failed' }
-      }
-
-      // Handle 204 No Content responses (common for DELETE operations)
-      if (response.status === 204 || response.headers.get('content-length') === '0') {
-        return { data: undefined as T }
-      }
-
-      const data = await response.json()
-      return { data }
-    } catch (error) {
-      return { error: 'Network error' }
-    }
+    return { data: await response.json() }
+  } catch {
+    return { error: 'Network error' }
   }
 }
 
-export const apiClient = new ApiClient()
+async function requestOrThrow<T>(
+  method: HttpMethod,
+  endpoint: string,
+  body?: unknown,
+): Promise<T | undefined> {
+  const response = await request<T>(method, endpoint, body)
+  if (response.error) {
+    throw new Error(response.error)
+  }
+  return response.data
+}
 
-// SWR fetcher function
+// SWR fetcher that sends the signed-in user's token
 export const fetcher = async <T>(url: string): Promise<T> => {
-  const response = await apiClient.get<T>(url)
+  const response = await request<T>('GET', url)
   if (response.error || response.data === undefined) {
     throw new Error(response.error ?? 'Empty response')
   }
   return response.data
 }
 
-// Simplified API for direct calls
 export const api = {
-  get: async (url: string) => {
-    const response = await apiClient.get(url)
-    if (response.error) {
-      throw new Error(response.error)
-    }
-    return response.data
-  },
-  post: async (url: string, data?: any) => {
-    const response = await apiClient.post(url, data)
-    if (response.error) {
-      throw new Error(response.error)
-    }
-    return response.data
-  },
-  put: async (url: string, data?: any) => {
-    const response = await apiClient.put(url, data)
-    if (response.error) {
-      throw new Error(response.error)
-    }
-    return response.data
-  },
-  delete: async (url: string) => {
-    const response = await apiClient.delete(url)
-    if (response.error) {
-      throw new Error(response.error)
-    }
-    return response.data
-  },
+  get: (url: string) => requestOrThrow('GET', url),
+  post: (url: string, data?: unknown) => requestOrThrow('POST', url, data),
+  put: (url: string, data?: unknown) => requestOrThrow('PUT', url, data),
+  delete: (url: string) => requestOrThrow('DELETE', url),
 }
 
-// Auth-specific API calls
 export const authApi = {
-  getCurrentUser: () => apiClient.get('/auth/me'),
-  verifyToken: () => apiClient.post('/auth/verify-token'),
-  healthCheck: () => apiClient.get('/auth/health'),
-  getFavorites: () => apiClient.get('/auth/me/favorites'),
-  addFavorite: (playerId: string) => apiClient.post('/auth/me/favorites', { player_id: playerId }),
-  removeFavorite: (playerId: string) => apiClient.delete(`/auth/me/favorites/${playerId}`),
+  getFavorites: () => request('GET', '/auth/me/favorites'),
+  addFavorite: (playerId: string) =>
+    request('POST', '/auth/me/favorites', { player_id: playerId }),
+  removeFavorite: (playerId: string) =>
+    request('DELETE', `/auth/me/favorites/${playerId}`),
 }
