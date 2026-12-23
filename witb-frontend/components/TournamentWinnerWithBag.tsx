@@ -144,7 +144,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
 
   return (
     <article className="pb-4 pt-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 border-b border-border pb-6">
+      <div className="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="min-w-0">
           <p className="kicker">Latest winner · {winnerData.tournament}</p>
           <h1
@@ -154,7 +154,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
             {winnerData.winner}
           </h1>
         </div>
-        <div className="flex items-end gap-8">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
         <dl className="flex gap-8 text-sm">
           {winnerData.score && (
             <div>
@@ -179,7 +179,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
             onClick={() => setShowEquipment(!showEquipment)}
             aria-expanded={showEquipment}
             aria-controls="winner-bag"
-            className="relative inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="relative inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
           >
             <span
               className="relative inline-block overflow-hidden whitespace-nowrap transition-[width] duration-300 ease-out motion-reduce:transition-none"
