@@ -27,6 +27,7 @@ class Player(Base):
     tour = Column(String)
     age = Column(Integer)
     ranking = Column(Integer)
+    previous_ranking = Column(Integer, nullable=True)
     photo_url = Column(String)
     last_updated = Column(
         DateTime, default=func.now()

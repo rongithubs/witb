@@ -10,6 +10,7 @@ import models
 from auth import routes as auth_routes
 from database import engine
 from routes import ebay, players, tournaments, user_bag, witb
+from schema_upgrades import ensure_previous_ranking_column
 
 
 @asynccontextmanager
@@ -18,6 +19,7 @@ async def lifespan(app: FastAPI):
     # Startup - Create all tables for local development
     async with engine.begin() as conn:
         await conn.run_sync(models.Base.metadata.create_all)
+        await ensure_previous_ranking_column(conn)
     print("Database tables created successfully")
 
     # The weekly OWGR ranking + bag refresh runs as a scheduled GitHub
