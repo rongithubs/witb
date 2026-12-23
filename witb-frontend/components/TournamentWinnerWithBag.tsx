@@ -2,7 +2,7 @@
 
 import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { WITBItem } from "@/types/schemas";
 import { ChevronDown } from "lucide-react";
 import { PriceButton } from "./pricing/PriceButton";
@@ -21,6 +21,15 @@ type TournamentWinner = {
 
 const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   const [showEquipment, setShowEquipment] = useState(false);
+  // The button label changes length when the bag opens, which shifts the
+  // score and button sideways. Measure both labels so the width can ease
+  // between them instead of jumping.
+  const openLabelRef = useRef<HTMLSpanElement>(null);
+  const closedLabelRef = useRef<HTMLSpanElement>(null);
+  const [labelWidths, setLabelWidths] = useState<{
+    open: number;
+    closed: number;
+  } | null>(null);
   const {
     data: winnerData,
     error,
@@ -95,6 +104,22 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   };
 
   const witbItems = sortEquipmentByClubLength(winnerData?.witb_items || []);
+  const bagSize = witbItems.length;
+  const openLabel = "Hide the winning bag";
+  const closedLabel = `Open the winning bag (${bagSize})`;
+
+  useEffect(() => {
+    const measure = () => {
+      if (openLabelRef.current && closedLabelRef.current) {
+        setLabelWidths({
+          open: openLabelRef.current.offsetWidth,
+          closed: closedLabelRef.current.offsetWidth,
+        });
+      }
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+  }, [bagSize]);
 
   if (isLoading) {
     return (
@@ -154,12 +179,31 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
             onClick={() => setShowEquipment(!showEquipment)}
             aria-expanded={showEquipment}
             aria-controls="winner-bag"
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="relative inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            <span>
-              {showEquipment
-                ? "Hide the winning bag"
-                : `Open the winning bag (${witbItems.length})`}
+            <span
+              className="relative inline-block overflow-hidden whitespace-nowrap transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              style={
+                labelWidths
+                  ? { width: showEquipment ? labelWidths.open : labelWidths.closed }
+                  : undefined
+              }
+            >
+              {showEquipment ? openLabel : closedLabel}
+            </span>
+            <span
+              ref={openLabelRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute whitespace-nowrap"
+            >
+              {openLabel}
+            </span>
+            <span
+              ref={closedLabelRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute whitespace-nowrap"
+            >
+              {closedLabel}
             </span>
             <ChevronDown
               className={`h-4 w-4 transition-transform ${showEquipment ? "rotate-180" : ""}`}
