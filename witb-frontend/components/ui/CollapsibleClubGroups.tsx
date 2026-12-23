@@ -12,12 +12,16 @@ type CollapsibleClubGroupsProps = {
 };
 
 /**
- * A bag split into woods, irons, wedges, putter and ball, each folded shut
- * until tapped, so a phone doesn't scroll through every club at once.
+ * A bag split into woods, irons, wedges, putter and ball. The first group
+ * (usually woods) starts open; the rest stay folded until tapped, so a phone
+ * doesn't scroll through every club at once.
  */
 export function CollapsibleClubGroups({ items, renderItem, className = "" }: CollapsibleClubGroupsProps) {
   const baseId = useId();
-  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
+  const groups = groupClubs(items, CLUB_TYPES);
+  const [openGroups, setOpenGroups] = useState<Set<string>>(
+    () => new Set(groups.length > 0 ? [groups[0].title] : []),
+  );
 
   const toggle = (title: string) =>
     setOpenGroups((current) => {
@@ -29,7 +33,7 @@ export function CollapsibleClubGroups({ items, renderItem, className = "" }: Col
 
   return (
     <div className={`divide-y divide-border ${className}`}>
-      {groupClubs(items, CLUB_TYPES).map((group, groupIndex) => {
+      {groups.map((group, groupIndex) => {
         const isOpen = openGroups.has(group.title);
         const panelId = `${baseId}-group-${groupIndex}`;
         return (

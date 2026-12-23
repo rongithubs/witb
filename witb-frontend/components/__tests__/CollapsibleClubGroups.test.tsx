@@ -18,28 +18,39 @@ const renderBag = () =>
   );
 
 describe('CollapsibleClubGroups', () => {
-  test('shows one folded header per club type with its count and brands', () => {
+  test('shows one header per club type with its count and brands, with only the first open', () => {
     renderBag();
 
     expect(
       screen.getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-expanded')]),
     ).toEqual([
-      ['Woods2TaylorMade', 'false'],
+      ['Woods2TaylorMade', 'true'],
       ['Irons1Srixon', 'false'],
       ['Putter1Scotty Cameron', 'false'],
     ]);
   });
 
-  test('tapping a header opens that group and tapping again folds it', async () => {
+  test('tapping a folded header opens that group and tapping again folds it', async () => {
     const user = userEvent.setup();
     renderBag();
-    const woods = screen.getByRole('button', { name: /Woods/ });
-    const panel = document.getElementById(woods.getAttribute('aria-controls') as string) as HTMLElement;
+    const irons = screen.getByRole('button', { name: /Irons/ });
+    const panel = document.getElementById(irons.getAttribute('aria-controls') as string) as HTMLElement;
 
-    await user.click(woods);
-    const opened = [woods.getAttribute('aria-expanded'), panel.getAttribute('aria-hidden'), panel.textContent];
-    await user.click(woods);
+    await user.click(irons);
+    const opened = [irons.getAttribute('aria-expanded'), panel.getAttribute('aria-hidden'), panel.textContent];
+    await user.click(irons);
 
-    expect([opened, woods.getAttribute('aria-expanded')]).toEqual([['true', 'false', 'Qi10Qi35'], 'false']);
+    expect([opened, irons.getAttribute('aria-expanded')]).toEqual([['true', 'false', 'ZX7'], 'false']);
+  });
+
+  test('opens the first group when a bag has no woods', () => {
+    render(
+      <CollapsibleClubGroups
+        items={BAG.filter((club) => !/driver|wood/i.test(club.category))}
+        renderItem={(item) => <li key={item.model}>{item.model}</li>}
+      />,
+    );
+
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-expanded'))).toEqual(['true', 'false']);
   });
 });
