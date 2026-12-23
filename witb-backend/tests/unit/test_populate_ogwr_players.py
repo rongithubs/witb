@@ -1,8 +1,10 @@
 """Unit tests for OWGR player sync helpers following CLAUDE.md T-1 and T-3."""
 
+from datetime import datetime, timedelta
+
 import pytest
 
-from populate_ogwr_players import normalize_player_name
+from populate_ogwr_players import normalize_player_name, starts_new_ranking_week
 
 # The sync matches DB rows against scraped names. Any name the scraper re-cases
 # differently from what is already stored would otherwise look like a brand new
@@ -131,3 +133,53 @@ class TestDropOutOfRankings:
         await db_session.commit()
 
         assert await drop_out_of_rankings(db_session, fresh) == 0
+
+
+REFRESH_TIME = datetime(2026, 12, 28, 6, 0)
+
+
+class TestStartsNewRankingWeek:
+    @pytest.mark.parametrize(
+        ("days_since", "expected"),
+        [(0, False), (2, False), (4.9, False), (5, True), (7, True), (30, True)],
+    )
+    def test_reruns_inside_five_days_keep_the_baseline(
+        self, days_since: float, expected: bool
+    ):
+        last = REFRESH_TIME - timedelta(days=days_since)
+        assert starts_new_ranking_week(last, REFRESH_TIME) is expected
+
+    def test_first_refresh_ever_starts_a_week(self):
+        assert starts_new_ranking_week(None, REFRESH_TIME) is True
+
+
+class TestDropOutRecordsPreviousRanking:
+    async def test_new_week_keeps_the_dropped_players_last_rank(self, db_session):
+        import models
+        from populate_ogwr_players import drop_out_of_rankings
+
+        leaving = models.Player(name="Rickie Fowler", tour="OGWR", ranking=48)
+        db_session.add(leaving)
+        await db_session.commit()
+
+        await drop_out_of_rankings(db_session, set(), new_week=True)
+        await db_session.commit()
+
+        kept = await db_session.get(models.Player, leaving.id)
+        assert (kept.ranking, kept.previous_ranking) == (None, 48)
+
+    async def test_same_week_rerun_leaves_previous_ranking_alone(self, db_session):
+        import models
+        from populate_ogwr_players import drop_out_of_rankings
+
+        leaving = models.Player(
+            name="Rickie Fowler", tour="OGWR", ranking=48, previous_ranking=45
+        )
+        db_session.add(leaving)
+        await db_session.commit()
+
+        await drop_out_of_rankings(db_session, set())
+        await db_session.commit()
+
+        kept = await db_session.get(models.Player, leaving.id)
+        assert (kept.ranking, kept.previous_ranking) == (None, 45)

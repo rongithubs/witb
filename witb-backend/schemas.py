@@ -40,6 +40,7 @@ class Player(BaseModel):
     tour: str | None
     age: int | None
     ranking: int | None
+    previous_ranking: int | None = None
     photo_url: str | None = None
     last_updated: datetime | None = None
     witb_items: list[WITBItem] = []

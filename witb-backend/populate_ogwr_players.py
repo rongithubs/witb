@@ -2,7 +2,7 @@ import asyncio
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -11,8 +11,9 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from database import SessionLocal
+from database import SessionLocal, engine
 from models import Player, SystemUpdate
+from schema_upgrades import ensure_previous_ranking_column
 
 # Import the Gemini scraper function
 sys.path.append(
@@ -31,7 +32,21 @@ def normalize_player_name(name: str) -> str:
     return " ".join(name.split()).lower()
 
 
-async def drop_out_of_rankings(session: AsyncSession, fresh_names: set[str]) -> int:
+RANKING_WEEK = timedelta(days=5)
+
+
+def starts_new_ranking_week(last_refresh: datetime | None, now: datetime) -> bool:
+    """Whether this refresh should record last week's ranks before overwriting.
+
+    A rerun a day or two after the weekly refresh keeps the same baseline, so the
+    movement arrows still compare against last week rather than against itself.
+    """
+    return last_refresh is None or now - last_refresh >= RANKING_WEEK
+
+
+async def drop_out_of_rankings(
+    session: AsyncSession, fresh_names: set[str], new_week: bool = False
+) -> int:
     """Clear the ranking of OGWR players missing from the fresh top 50.
 
     The player row, their current bag, their bag change history and anyone's
@@ -46,6 +61,8 @@ async def drop_out_of_rankings(session: AsyncSession, fresh_names: set[str]) -> 
     dropped = 0
     for player in result.scalars().all():
         if normalize_player_name(player.name) not in fresh_names:
+            if new_week:
+                player.previous_ranking = player.ranking
             player.ranking = None
             print(f"⬇️  {player.name} dropped out of the top 50 (history kept)")
             dropped += 1
@@ -67,8 +84,25 @@ async def populate_ogwr_players():
 
     print(f"✅ Successfully scraped {len(players_data)} players with Gemini AI")
 
+    async with engine.begin() as conn:
+        if await ensure_previous_ranking_column(conn):
+            print("🆕 Added previous_ranking column, seeded with current ranks")
+
     # Get database session
     async with SessionLocal() as session:
+        result = await session.execute(
+            select(SystemUpdate).filter(SystemUpdate.update_type == "owgr")
+        )
+        owgr_record = result.scalar_one_or_none()
+        new_week = starts_new_ranking_week(
+            owgr_record.last_updated if owgr_record else None, datetime.now()
+        )
+        print(
+            "📅 New ranking week: saving last week's ranks"
+            if new_week
+            else "📅 Same ranking week: keeping last week's ranks as the baseline"
+        )
+
         added_count = 0
         updated_count = 0
         skipped_count = 0
@@ -121,6 +155,8 @@ async def populate_ogwr_players():
                                 f"✏️  Corrected name: {existing_player.name} → {player_data['name']}"
                             )
                             existing_player.name = player_data["name"]
+                        if new_week:
+                            existing_player.previous_ranking = existing_player.ranking
                         existing_player.ranking = ranking
                         existing_player.country = (
                             player_data.get("country") or existing_player.country
@@ -153,7 +189,7 @@ async def populate_ogwr_players():
 
         # Take players who dropped out of the fresh top 50 off the rankings
         fresh_names = {normalize_player_name(p["name"]) for p in players_data}
-        dropped_count = await drop_out_of_rankings(session, fresh_names)
+        dropped_count = await drop_out_of_rankings(session, fresh_names, new_week)
 
         # Record the OWGR update in system updates table
         owgr_update_details = {
@@ -164,12 +200,7 @@ async def populate_ogwr_players():
             "total_processed": len(players_data),
         }
 
-        # Find existing OWGR update record or create new one
-        result = await session.execute(
-            select(SystemUpdate).filter(SystemUpdate.update_type == "owgr")
-        )
-        owgr_record = result.scalar_one_or_none()
-
+        # Update the OWGR record found above, or create one
         if owgr_record:
             # Update existing record
             owgr_record.last_updated = datetime.now()
