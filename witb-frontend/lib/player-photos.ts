@@ -12,6 +12,8 @@
  */
 
 export type PlayerPhoto = {
+  /** Player's name as shown on the site */
+  player: string;
   /** Commons file title, e.g. "File:Name (cropped).jpg" */
   file: string;
   /** Direct image URL on upload.wikimedia.org */
@@ -36,6 +38,7 @@ export type PlayerPhoto = {
 // Justin Rose (Commons limited requests before the photo could be checked).
 export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
   "scottie scheffler": {
+    player: "Scottie Scheffler",
     file: "File:Scottie Scheffler Ryder Cup 2025 (cropped).jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/e/ef/Scottie_Scheffler_Ryder_Cup_2025_%28cropped%29.jpg",
@@ -45,6 +48,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
   },
   "cameron young": {
+    player: "Cameron Young",
     file: "File:Cameron Young Travelers-023 (cropped).jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cameron_Young_Travelers-023_%28cropped%29.jpg",
@@ -54,6 +58,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
   },
   "tommy fleetwood": {
+    player: "Tommy Fleetwood",
     file: "File:Tommy Fleetwood Ryder Cup 2025-204 (cropped).jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/f/f7/Tommy_Fleetwood_Ryder_Cup_2025-204_%28cropped%29.jpg",
@@ -63,6 +68,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
   },
   "russell henley": {
+    player: "Russell Henley",
     file: "File:Russell Henley Ryder Cup 2025-043 (cropped).jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/5/53/Russell_Henley_Ryder_Cup_2025-043_%28cropped%29.jpg",
@@ -72,6 +78,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
   },
   "collin morikawa": {
+    player: "Collin Morikawa",
     file: "File:Collin Morikawa Travelers-019 (cropped).jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/c/cb/Collin_Morikawa_Travelers-019_%28cropped%29.jpg",
@@ -81,6 +88,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
   },
   "xander schauffele": {
+    player: "Xander Schauffele",
     file: "File:Xander Schauffele Ryder Cup 2025 (cropped).jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/a/a0/Xander_Schauffele_Ryder_Cup_2025_%28cropped%29.jpg",
@@ -90,6 +98,7 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
   },
   "jj spaun": {
+    player: "J.J. Spaun",
     file: "File:JJ Spaun.jpg",
     imageUrl:
       "https://upload.wikimedia.org/wikipedia/commons/f/ff/JJ_Spaun.jpg",

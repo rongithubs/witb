@@ -16,6 +16,10 @@ import heartStyles from "@/components/ui/heartAnimations.module.css";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { RankMovement } from "@/components/ui/RankMovement";
+import { NewTag } from "@/components/ui/NewTag";
+import { useNewInBag } from "@/hooks/useNewInBag";
+import { isNewInBag } from "@/lib/new-in-bag";
 
 interface PlayerTableProps {
   players: Player[];
@@ -41,6 +45,7 @@ export function PlayerTable({
     playersResponse?.system_info,
   );
   const { user } = useAuth();
+  const newInBag = useNewInBag();
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
   const [togglingFavorites, setTogglingFavorites] = useState<Set<string>>(
     new Set(),
@@ -263,7 +268,7 @@ export function PlayerTable({
         : "Add to favorites";
 
   const columns =
-    "md:grid md:grid-cols-[3rem_minmax(0,2.2fr)_3.5rem_minmax(0,3.4fr)_6rem_6rem] md:gap-4";
+    "md:grid md:grid-cols-[3rem_minmax(0,2.6fr)_3.5rem_minmax(0,3.4fr)_6rem_6rem] md:gap-4";
 
   return (
     <div>
@@ -290,9 +295,13 @@ export function PlayerTable({
             <div key={player.id}>
               {/* Mobile row */}
               <div className="flex items-center gap-3 py-2.5 md:hidden">
-                <span className="figures w-8 shrink-0 text-base font-bold leading-none text-foreground">
-                  {player.ranking || "-"}
+                <span className="flex w-8 shrink-0 flex-col items-start gap-1">
+                  <span className="figures text-base font-bold leading-none text-foreground">
+                    {player.ranking || "-"}
+                  </span>
+                  <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
+                <PlayerPhoto name={player.name} size="xs" />
                 <button
                   type="button"
                   onClick={() => toggleRowExpansion(player.id)}
@@ -337,16 +346,22 @@ export function PlayerTable({
               <div
                 className={`hidden items-center py-3 ${columns}`}
               >
-                <span className="figures text-lg font-bold leading-none text-foreground">
-                  {player.ranking ?? "-"}
+                <span className="flex flex-col items-start gap-1">
+                  <span className="figures text-lg font-bold leading-none text-foreground">
+                    {player.ranking ?? "-"}
+                  </span>
+                  <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
 
-                <div className="min-w-0">
-                  <div className="truncate font-semibold leading-tight text-foreground">
-                    {player.name}
-                  </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    Mostly {getPrimaryBrand(player.witb_items)}
+                <div className="flex min-w-0 items-center gap-3">
+                  <PlayerPhoto name={player.name} size="xs" />
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold leading-tight text-foreground">
+                      {player.name}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      Mostly {getPrimaryBrand(player.witb_items)}
+                    </div>
                   </div>
                 </div>
 
@@ -409,12 +424,9 @@ export function PlayerTable({
               {isOpen && (
                 <div className="tile mb-4 px-4 md:ml-[3rem] md:px-5">
                   <div className="flex items-end justify-between gap-4 pb-1 pt-3">
-                    <div className="flex min-w-0 items-end gap-3">
-                    <PlayerPhoto name={player.name} />
                     <h3 className="font-display text-lg font-bold text-foreground">
                       Complete WITB - {player.name}
                     </h3>
-                    </div>
                     <span className="figures hidden text-xs text-muted-foreground md:inline">
                       {player.witb_items.length} items
                     </span>
@@ -445,6 +457,7 @@ export function PlayerTable({
                               <p className="flex items-center gap-2 text-sm text-foreground">
                                 <BrandMark brand={club.brand} />
                                 <span className="truncate">{club.model}</span>
+                                {isNewInBag(newInBag, player.name, club) && <NewTag />}
                               </p>
                               {(club.loft || club.shaft) && (
                                 <p className="truncate text-xs text-muted-foreground">
@@ -477,7 +490,12 @@ export function PlayerTable({
                           </thead>
                           <tbody className="divide-y divide-border">
                             {player.witb_items.map((club, index) => (
-                              <tr key={index} className="align-top">
+                              <tr
+                                key={index}
+                                className={`align-top ${
+                                  isNewInBag(newInBag, player.name, club) ? "bg-flag/5" : ""
+                                }`}
+                              >
                                 <td className="py-2 pr-4 font-medium text-foreground">
                                   {club.category}
                                 </td>
@@ -486,7 +504,10 @@ export function PlayerTable({
                                   <span className="sr-only">{club.brand}</span>
                                 </td>
                                 <td className="py-2 pr-4 text-foreground">
-                                  {club.model}
+                                  <span className="inline-flex items-center gap-2">
+                                    {club.model}
+                                    {isNewInBag(newInBag, player.name, club) && <NewTag />}
+                                  </span>
                                 </td>
                                 <td className="figures py-2 pr-4 text-muted-foreground">
                                   {club.loft || "-"}
