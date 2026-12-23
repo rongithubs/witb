@@ -20,9 +20,10 @@ const brass = (pct: number) => `color-mix(in oklab, var(--flag) ${pct}%, transpa
 const brassLight = (pct: number) =>
   `color-mix(in oklab, color-mix(in oklab, var(--flag) 70%, var(--foreground)) ${pct}%, transparent)`;
 
+// Same 2-1-3 arrangement on every screen size; phones get a scaled-down copy.
 const ORDER: Record<Medal, string> = {
-  gold: "order-1 md:order-2",
-  silver: "order-2 md:order-1",
+  gold: "order-2",
+  silver: "order-1",
   bronze: "order-3",
 };
 
@@ -54,7 +55,7 @@ function PodiumPlayer({
 
   return (
     <li
-      className={`banner-rise group/player relative flex flex-col items-center justify-end px-6 py-6 text-center ${ORDER[medal]}`}
+      className={`banner-rise group/player relative flex min-w-0 flex-col items-center justify-end px-1 py-4 text-center sm:px-3 md:px-6 md:py-6 ${ORDER[medal]}`}
       style={{
         animationDelay: `${RISE_DELAY_MS[medal]}ms`,
         background: isFirst
@@ -63,18 +64,11 @@ function PodiumPlayer({
       }}
     >
       {medal !== "silver" && (
-        <span aria-hidden="true" className="absolute inset-y-2 -left-3 hidden w-px md:block" style={{ background: DIVIDER }} />
-      )}
-      {!isFirst && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-7 left-1/4 right-1/4 h-px md:hidden"
-          style={{ background: `linear-gradient(90deg, transparent, ${brass(55)}, transparent)` }}
-        />
+        <span aria-hidden="true" className="absolute inset-y-2 -left-1 w-px md:-left-3" style={{ background: DIVIDER }} />
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-0 h-40 rounded-full blur-2xl"
+        className="pointer-events-none absolute inset-x-1 top-0 h-24 rounded-full blur-2xl md:inset-x-4 md:h-40"
         style={{ background: `radial-gradient(closest-side, ${brass(isFirst ? 30 : 5)}, transparent)` }}
       />
 
@@ -88,23 +82,23 @@ function PodiumPlayer({
       />
       <div className="pointer-events-none relative flex flex-col items-center transition-transform duration-200 group-hover/player:-translate-y-1.5 group-focus-within/player:-translate-y-1.5 motion-reduce:transform-none">
         <span className="rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-transparent transition-shadow group-hover/player:ring-flag/60 group-focus-within/player:ring-flag/60 [&_[role=tooltip]]:pointer-events-auto [&_button]:pointer-events-auto">
-          <PlayerPhoto name={player.name} size={isFirst ? "xl" : "lg"} />
+          <PlayerPhoto name={player.name} size={isFirst ? "podiumLead" : "podium"} />
         </span>
         <p
           aria-label={`Number ${rank} in the world`}
-          className={`figures mt-3 font-display font-black leading-none ${isFirst ? "text-5xl text-flag" : "text-4xl text-foreground/70"}`}
+          className={`figures mt-2 font-display font-black leading-none md:mt-3 ${isFirst ? "text-4xl text-flag md:text-5xl" : "text-3xl text-foreground/70 md:text-4xl"}`}
           style={{ fontStretch: "115%" }}
         >
           {rank}
         </p>
         <h3
-          className={`mt-1 font-display font-extrabold leading-tight text-foreground decoration-flag decoration-2 underline-offset-[6px] group-hover/player:underline group-focus-within/player:underline ${isFirst ? "text-3xl" : "text-2xl"}`}
+          className={`mt-1 max-w-full break-words font-display font-extrabold leading-tight text-foreground decoration-flag decoration-2 underline-offset-[6px] group-hover/player:underline group-focus-within/player:underline ${isFirst ? "text-base sm:text-xl md:text-3xl" : "text-sm sm:text-lg md:text-2xl"}`}
           style={{ fontStretch: "112%" }}
         >
           {player.name}
         </h3>
         {brand && (
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-[0.7rem] leading-snug text-muted-foreground sm:text-xs md:text-sm">
             Mostly <span className="font-semibold text-foreground/80">{brand}</span>
           </p>
         )}
@@ -115,11 +109,11 @@ function PodiumPlayer({
           aria-controls={panelId}
           aria-label={`${isOpen ? "Close" : "Open"} ${player.name}'s bag, ${player.witb_items.length} clubs`}
           title="See the clubs"
-          className={`pointer-events-auto relative z-10 mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-colors hover:bg-flag/10 hover:text-flag hover:ring-flag/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag group-hover/player:text-flag group-hover/player:ring-flag/50 ${
+          className={`pointer-events-auto relative z-10 mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs md:mt-4 md:gap-1.5 md:px-3 font-semibold ring-1 transition-colors hover:bg-flag/10 hover:text-flag hover:ring-flag/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag group-hover/player:text-flag group-hover/player:ring-flag/50 ${
             isOpen ? "bg-flag/10 text-flag ring-flag/60" : "text-muted-foreground ring-border"
           }`}
         >
-          <GolfBagIcon className="h-5 w-5" />
+          <GolfBagIcon className="h-4 w-4 md:h-5 md:w-5" />
           <span className="figures">{player.witb_items.length}</span>
         </button>
       </div>
@@ -234,8 +228,8 @@ export function TopThreePodium() {
         <div className="mt-4 h-72 animate-pulse rounded-3xl bg-muted/40" role="status" aria-label="Loading top three" />
       ) : (
         <>
-          <div className="banner-rise relative mt-2 px-4 py-10 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-8" style={BAND_STYLE}>
-            <ol className="mx-auto grid max-w-5xl gap-y-14 md:grid-cols-3 md:items-stretch md:gap-x-6 md:gap-y-0">
+          <div className="banner-rise relative mt-2 px-2 py-6 md:py-10 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-8" style={BAND_STYLE}>
+            <ol className="mx-auto grid max-w-5xl grid-cols-3 items-stretch gap-x-2 md:gap-x-6">
               {podium.map((spot) => (
                 <PodiumPlayer
                   key={spot.player.id}
