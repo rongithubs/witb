@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { usePlayersData } from "@/hooks/usePlayersData";
 import { getPodium, getPrimaryBrand, type Medal, type PodiumSpot } from "@/lib/podium";
@@ -55,7 +55,7 @@ function PodiumPlayer({
 
   return (
     <li
-      className={`banner-rise group/player relative flex min-w-0 flex-col items-center justify-end px-1 py-4 text-center sm:px-3 md:px-6 md:py-6 ${ORDER[medal]}`}
+      className={`banner-rise group/player relative flex min-w-0 transition-[translate] duration-300 ease-out hover:-translate-y-1.5 focus-within:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0 flex-col items-center justify-end px-1 py-4 text-center sm:px-3 md:px-6 md:py-6 ${ORDER[medal]}`}
       style={{
         animationDelay: `${RISE_DELAY_MS[medal]}ms`,
         background: isFirst
@@ -80,7 +80,7 @@ function PodiumPlayer({
         aria-label={`${isOpen ? "Close" : "Open"} ${player.name}'s bag`}
         className="absolute inset-0 z-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag"
       />
-      <div className="pointer-events-none relative flex flex-col items-center transition-transform duration-200 group-hover/player:-translate-y-1.5 group-focus-within/player:-translate-y-1.5 motion-reduce:transform-none">
+      <div className="pointer-events-none relative flex flex-col items-center">
         <span className="rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-transparent transition-shadow group-hover/player:ring-flag/60 group-focus-within/player:ring-flag/60 [&_[role=tooltip]]:pointer-events-auto [&_button]:pointer-events-auto">
           <PlayerPhoto name={player.name} size={isFirst ? "podiumLead" : "podium"} />
         </span>
@@ -216,6 +216,19 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
 export function TopThreePodium() {
   const { players, isLoading, error } = usePlayersData(1, "OGWR");
   const [openId, setOpenId] = useState<string | null>(null);
+
+  // The bag opens below all three players. On a phone that can be off screen,
+  // so bring it into view once the drawer has started to open.
+  useEffect(() => {
+    if (!openId) return;
+    const timer = window.setTimeout(() => {
+      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      document
+        .getElementById(`podium-bag-${openId}`)
+        ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [openId]);
   const podium = getPodium(players);
 
   if (error) return null;
@@ -228,7 +241,7 @@ export function TopThreePodium() {
         <div className="mt-4 h-72 animate-pulse rounded-3xl bg-muted/40" role="status" aria-label="Loading top three" />
       ) : (
         <>
-          <div className="banner-rise relative mt-2 px-2 py-6 md:py-10 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-8" style={BAND_STYLE}>
+          <div className="banner-rise relative mt-2 px-2 py-6 sm:px-8 md:py-10" style={BAND_STYLE}>
             <ol className="mx-auto grid max-w-5xl grid-cols-3 items-stretch gap-x-2 md:gap-x-6">
               {podium.map((spot) => (
                 <PodiumPlayer
