@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { usePlayersData } from "@/hooks/usePlayersData";
 import { getPodium, getPrimaryBrand, type Medal, type PodiumSpot } from "@/lib/podium";
 import { groupClubs } from "@/lib/club-groups";
@@ -155,7 +156,7 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
           <div className="mx-auto max-w-5xl">
             <div className="flex items-baseline justify-between gap-4 pb-5">
               <p className="kicker">
-                {player.name}&apos;s bag · {player.witb_items.length} clubs · tap a club for eBay prices
+                {player.name}&apos;s bag · {player.witb_items.length} clubs
               </p>
               <button type="button" onClick={onClose} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
                 Close
@@ -177,7 +178,7 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
                           <PriceButton
                             witbItem={item}
                             className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition duration-200 hover:-translate-y-0.5 hover:bg-flag/10 hover:shadow-[0_6px_16px_-10px_var(--flag)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag disabled:opacity-70 motion-reduce:transform-none"
-                            renderTrigger={(priceLabel) => (
+                            renderTrigger={() => (
                               <>
                                 <ClubThumb item={item} />
                                 <span className="min-w-0 flex-1">
@@ -189,7 +190,10 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
                                     {[item.category, item.brand, item.loft].filter(Boolean).join(" · ")}
                                   </span>
                                 </span>
-                                <span className="figures shrink-0 text-xs font-medium text-flag">{priceLabel}</span>
+                                <ChevronRight
+                                  aria-hidden="true"
+                                  className="h-4 w-4 shrink-0 text-muted-foreground/40 md:hidden"
+                                />
                               </>
                             )}
                           />
