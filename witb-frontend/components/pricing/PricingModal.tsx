@@ -23,10 +23,10 @@ import { formatUsd, PriceSummary, summarizePrices } from "@/lib/pricing";
 import { PriceCard } from "./PriceCard";
 import { PricingSkeleton } from "./PricingSkeleton";
 
-// Phones get a full-screen sheet that slides up; from md up it is the centred window.
+// Phones get a sheet that slides up over the lower three quarters of the screen; from md up it is the centred window.
 const PHONE_SHEET = [
-  "max-md:inset-0 max-md:left-0 max-md:top-0 max-md:h-dvh max-md:max-h-none max-md:max-w-none",
-  "max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0 max-md:p-0",
+  "max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:left-0 max-md:max-h-[75dvh] max-md:max-w-none",
+  "max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-t-2xl max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:p-0",
   "max-md:data-[state=open]:slide-in-from-left-0 max-md:data-[state=open]:slide-in-from-bottom-10 max-md:data-[state=open]:zoom-in-100",
   "max-md:data-[state=closed]:slide-out-to-left-0 max-md:data-[state=closed]:slide-out-to-bottom-10 max-md:data-[state=closed]:zoom-out-100",
 ].join(" ");
@@ -145,18 +145,19 @@ export function PricingModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         className={`flex flex-col gap-0 overflow-hidden ${PHONE_SHEET} md:max-h-[85vh] md:max-w-4xl md:gap-4`}
-        closeClassName="max-md:right-2 max-md:top-2 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:rounded-full max-md:[&_svg]:h-5 max-md:[&_svg]:w-5"
+        closeClassName="max-md:right-2 max-md:top-3 max-md:flex max-md:h-10 max-md:w-10 max-md:items-center max-md:justify-center max-md:rounded-full max-md:[&_svg]:h-5 max-md:[&_svg]:w-5"
       >
-        <DialogHeader className="flex-shrink-0 border-b border-border px-4 pb-3 pt-4 text-left md:px-0 md:pt-0">
+        <DialogHeader className="flex-shrink-0 border-b border-border px-4 pb-3 pt-2 text-left md:px-0 md:pt-0">
+          <div aria-hidden="true" className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/30 md:hidden" />
           <div>
-            <DialogTitle className="mb-1 pr-10 text-base font-semibold text-foreground md:pr-0 md:text-xl">
+            <DialogTitle className="mb-0.5 pr-10 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:mb-1 md:pr-0 md:text-xl md:normal-case md:tracking-normal md:text-foreground">
               Current Market Pricing
             </DialogTitle>
             <div className="space-y-1">
-              <h3 className="text-base font-medium text-muted-foreground md:text-lg">
+              <h3 className="pr-10 text-base font-semibold text-foreground md:pr-0 md:text-lg md:font-medium md:text-muted-foreground">
                 {witbItem.brand} {witbItem.model}
               </h3>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="hidden flex-wrap items-center gap-2 md:flex">
                 <Badge className="bg-accent text-flag">
                   {witbItem.category}
                 </Badge>
@@ -224,7 +225,7 @@ export function PricingModal({
               value={selectedCondition}
               onValueChange={setSelectedCondition}
             >
-              <SelectTrigger className="h-11 w-full md:h-9 md:w-40" aria-label="Condition">
+              <SelectTrigger className="h-10 w-full md:h-9 md:w-40" aria-label="Condition">
                 <SelectValue placeholder="Condition" />
               </SelectTrigger>
               <SelectContent>
@@ -241,7 +242,7 @@ export function PricingModal({
                 setSortBy(value as "price-asc" | "price-desc" | "condition")
               }
             >
-              <SelectTrigger className="h-11 w-full md:h-9 md:w-40" aria-label="Sort by">
+              <SelectTrigger className="h-10 w-full md:h-9 md:w-40" aria-label="Sort by">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
@@ -280,7 +281,7 @@ export function PricingModal({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-4 md:border-t-0 lg:grid-cols-3">
               {products.map((product) => (
                 <PriceCard key={product.product_id} product={product} />
               ))}
