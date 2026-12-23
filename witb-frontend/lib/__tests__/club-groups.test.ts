@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { groupClubs } from '../club-groups';
+import { CLUB_TYPES, groupBrands, groupClubs } from '../club-groups';
 import type { WITBItem } from '@/types/schemas';
 
 const club = (category: string, model: string): WITBItem => ({ category, brand: 'Brand', model });
@@ -31,5 +31,37 @@ describe('groupClubs', () => {
 
   test('an empty bag has no groups', () => {
     expect(groupClubs([])).toEqual([]);
+  });
+});
+
+describe('groupClubs with CLUB_TYPES', () => {
+  test('splits a bag into woods, irons, wedges, putter, then ball and grips', () => {
+    const bag = [
+      club('Driver', 'D'),
+      club('Irons', 'I'),
+      club('Wedges', 'WG'),
+      club('Putter', 'P'),
+      club('Ball', 'B'),
+      club('Grips', 'G'),
+    ];
+
+    expect(groupClubs(bag, CLUB_TYPES).map((g) => [g.title, g.items.map((i) => i.model)])).toEqual([
+      ['Woods', ['D']],
+      ['Irons', ['I']],
+      ['Wedges', ['WG']],
+      ['Putter', ['P']],
+      ['Ball and grips', ['B', 'G']],
+    ]);
+  });
+});
+
+describe('groupBrands', () => {
+  test('lists each brand once, most used first', () => {
+    const items = [
+      { ...club('Irons', 'A'), brand: 'Ping' },
+      { ...club('Irons', 'B'), brand: 'Titleist' },
+      { ...club('Irons', 'C'), brand: 'Titleist' },
+    ];
+    expect(groupBrands(items)).toEqual(['Titleist', 'Ping']);
   });
 });
