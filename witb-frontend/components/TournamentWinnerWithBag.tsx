@@ -10,6 +10,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { ClubImage } from "@/components/ui/ClubImage";
 import { ClubSilhouette } from "@/components/ui/ClubSilhouette";
 import { getClubHeadImagePath } from "@/lib/image-utils";
+import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 
 type TournamentWinner = {
   winner: string;
@@ -145,7 +146,9 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
   return (
     <article className="pb-4 pt-8">
       <div className="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-end gap-5">
+          <PlayerPhoto name={winnerData.winner} size="lg" />
+          <div className="min-w-0">
           <p className="kicker">Latest winner · {winnerData.tournament}</p>
           <h1
             className="mt-2 font-display text-5xl font-extrabold leading-[0.95] text-foreground sm:text-6xl"
@@ -153,6 +156,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
           >
             {winnerData.winner}
           </h1>
+          </div>
         </div>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
         <dl className="flex gap-8 text-sm">
