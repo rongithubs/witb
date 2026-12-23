@@ -34,6 +34,8 @@ const BAND_STYLE = {
   WebkitMaskComposite: "source-in",
 } as const;
 
+const RISE_DELAY_MS: Record<Medal, number> = { gold: 120, silver: 220, bronze: 300 };
+
 const DIVIDER = `linear-gradient(180deg, transparent, ${brass(55)} 30%, ${brass(55)} 70%, transparent)`;
 
 function PodiumPlayer({
@@ -52,8 +54,9 @@ function PodiumPlayer({
 
   return (
     <li
-      className={`group/player relative flex flex-col items-center justify-end px-6 py-6 text-center ${ORDER[medal]}`}
+      className={`banner-rise group/player relative flex flex-col items-center justify-end px-6 py-6 text-center ${ORDER[medal]}`}
       style={{
+        animationDelay: `${RISE_DELAY_MS[medal]}ms`,
         background: isFirst
           ? `linear-gradient(180deg, transparent, ${brassLight(28)} 30%, ${brassLight(22)} 75%, transparent)`
           : `linear-gradient(180deg, transparent, ${brass(4)} 30%, ${brass(4)} 75%, transparent)`,
@@ -231,7 +234,7 @@ export function TopThreePodium() {
         <div className="mt-4 h-72 animate-pulse rounded-3xl bg-muted/40" role="status" aria-label="Loading top three" />
       ) : (
         <>
-          <div className="relative mt-2 px-4 py-10 sm:px-8" style={BAND_STYLE}>
+          <div className="banner-rise relative mt-2 px-4 py-10 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-8" style={BAND_STYLE}>
             <ol className="mx-auto grid max-w-5xl gap-y-14 md:grid-cols-3 md:items-stretch md:gap-x-6 md:gap-y-0">
               {podium.map((spot) => (
                 <PodiumPlayer
