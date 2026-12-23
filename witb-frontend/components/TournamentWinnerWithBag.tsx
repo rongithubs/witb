@@ -170,15 +170,22 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
       </div>
 
       {witbItems.length > 0 && (
-        <section aria-labelledby="winner-bag-title" className={showEquipment ? "mt-8" : ""}>
+        <section
+          id="winner-bag"
+          aria-labelledby="winner-bag-title"
+          aria-hidden={!showEquipment}
+          inert={!showEquipment}
+          className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out motion-reduce:transition-none ${
+            showEquipment
+              ? "mt-8 grid-rows-[1fr] opacity-100"
+              : "mt-0 grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
           <h2 id="winner-bag-title" className="sr-only">
             What was in the bag
           </h2>
-          <ul
-            id="winner-bag"
-            hidden={!showEquipment}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&[hidden]]:hidden"
-          >
+          <ul className="grid grid-cols-2 gap-3 p-px sm:grid-cols-3 lg:grid-cols-5">
             {witbItems.map((item, index) => {
               const hasImage = Boolean(
                 getClubHeadImagePath(item.brand, item.model),
@@ -232,6 +239,7 @@ const TournamentWinnerWithBag = memo(function TournamentWinnerWithBag() {
               );
             })}
           </ul>
+          </div>
         </section>
       )}
     </article>
