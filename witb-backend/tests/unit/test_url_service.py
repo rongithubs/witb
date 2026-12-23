@@ -67,3 +67,28 @@ class TestGeneratePGATrackerURL:
             ValueError, match="First name and last name cannot be empty"
         ):
             generate_pga_tracker_url("John", None)
+
+
+class TestAccentsAndKnownNames:
+    """Addresses checked against pgaclubtracker.com player pages on 2026-12-22."""
+
+    @pytest.mark.parametrize(
+        "first,last,slug",
+        [
+            ("Alex", "Norén", "alex-noren"),
+            ("Nicolai", "Højgaard", "nicolai-hojgaard"),
+            ("Ludvig", "Åberg", "ludwig-aberg"),
+            ("Si", "Woo Kim", "siwoo-kim"),
+            ("Tom", "Kim", "joohyung-kim"),
+        ],
+    )
+    def test_maps_to_the_site_address(self, first: str, last: str, slug: str):
+        expected = (
+            f"https://www.pgaclubtracker.com/players/{slug}-witb-whats-in-the-bag"
+        )
+        assert generate_pga_tracker_url(first, last) == expected
+
+    @pytest.mark.parametrize("letter,plain", [("é", "e"), ("ø", "o"), ("å", "a")])
+    def test_accented_letters_become_plain_letters(self, letter: str, plain: str):
+        result = generate_pga_tracker_url("Test", f"Na{letter}me")
+        assert f"/test-na{plain}me-witb" in result

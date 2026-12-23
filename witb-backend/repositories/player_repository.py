@@ -49,9 +49,11 @@ class PlayerRepository:
         self, offset: int, limit: int, tour: str | None = None
     ) -> tuple[list[models.Player], int]:
         """Get paginated players with optional tour filter."""
-        # Build base query
-        base_query = select(models.Player)
-        count_query = select(func.count(models.Player.id))
+        # Build base query; players who dropped out of the top 50 are hidden
+        base_query = select(models.Player).where(models.player_is_listed())
+        count_query = select(func.count(models.Player.id)).where(
+            models.player_is_listed()
+        )
 
         # Apply tour filter if provided
         if tour:
