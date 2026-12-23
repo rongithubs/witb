@@ -21,7 +21,10 @@ export function BrandLogo({
   if (!logoPath) {
     // Fallback to brand name text
     return (
-      <span className={`font-bold text-gray-900 dark:text-white ${fallbackClassName}`}>
+      <span
+        className={`truncate text-[0.65rem] font-semibold uppercase leading-none tracking-[0.06em] text-foreground ${fallbackClassName}`}
+        title={brandName}
+      >
         {brandName}
       </span>
     );
@@ -31,18 +34,10 @@ export function BrandLogo({
   const getBrandSpecificClasses = (brand: string) => {
     const brandLower = brand.toLowerCase();
     if (brandLower === 'taylormade') {
-      // TaylorMade: black in light mode, white in dark mode
-      return 'brightness-0 dark:brightness-0 dark:invert';
+      return 'brightness-0 dark:invert';
     }
-    if (brandLower === 'titleist') {
-      // Titleist: normal in light mode, white in dark mode
-      return 'dark:brightness-0 dark:invert';
-    }
-    if (brandLower === 'ping') {
-      // PING: normal in light mode, white in dark mode
-      return 'dark:brightness-0 dark:invert';
-    }
-    return '';
+    // Every logo is shown as one flat ink colour so the page stays calm
+    return 'brightness-0 dark:invert';
   };
   
   return (

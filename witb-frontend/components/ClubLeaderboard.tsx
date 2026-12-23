@@ -43,17 +43,18 @@ export function ClubLeaderboard() {
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-red-600 dark:text-red-400 mb-2">
+      <div>
+        <LeaderboardHeader />
+        <div className="py-4">
+          <h3 className="text-sm font-semibold text-destructive">
             Failed to load leaderboard data
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p className="mt-1 text-sm text-muted-foreground">
             {error.message || "Network error occurred"}
           </p>
           <button
             onClick={() => refetch()}
-            className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 text-sm rounded-md"
+            className="mt-3 border border-rule px-3 py-1 text-sm font-medium hover:bg-foreground hover:text-background"
           >
             Retry
           </button>
@@ -64,17 +65,18 @@ export function ClubLeaderboard() {
 
   if (hasInvalidData) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-amber-600 dark:text-amber-400 mb-2">
+      <div>
+        <LeaderboardHeader />
+        <div className="py-4">
+          <h3 className="text-sm font-semibold text-foreground">
             Invalid data received
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p className="mt-1 text-sm text-muted-foreground">
             The server returned malformed data. Please try again.
           </p>
           <button
             onClick={() => refetch()}
-            className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 text-sm rounded-md"
+            className="mt-3 border border-rule px-3 py-1 text-sm font-medium hover:bg-foreground hover:text-background"
           >
             Retry
           </button>
@@ -85,29 +87,27 @@ export function ClubLeaderboard() {
 
   if (!validatedData || displayItems.length === 0) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div className="text-center text-gray-500 dark:text-gray-400">
+      <div>
+        <LeaderboardHeader />
+        <p className="py-4 text-sm text-muted-foreground">
           No leaderboard data available
-        </div>
+        </p>
       </div>
     );
   }
 
   return (
     <ErrorBoundary>
-      <div
-        data-testid="club-leaderboard"
-        className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700"
-      >
-        <div className="p-6">
-          <LeaderboardHeader leaderboardData={validatedData} />
+      <section data-testid="club-leaderboard">
+        <div>
+          <LeaderboardHeader />
 
           <LeaderboardTabs
             selectedCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
             availableCategories={availableCategories}
           >
-            <div className="grid grid-cols-1 gap-4">
+            <ul className="tile divide-y divide-border px-4">
               {displayItems.map((item, index) => (
                 <LeaderboardCard
                   key={`${item.brand}-${item.model}-${index}`}
@@ -115,12 +115,12 @@ export function ClubLeaderboard() {
                   index={index}
                 />
               ))}
-            </div>
+            </ul>
           </LeaderboardTabs>
 
           <LeaderboardFooter leaderboardData={validatedData} />
         </div>
-      </div>
+      </section>
     </ErrorBoundary>
   );
 }

@@ -1,19 +1,20 @@
-import styles from "@/components/ui/glassmorphism.module.css";
-
 export function LeaderboardSkeleton() {
   return (
-    <div
-      role="status"
-      aria-label="Loading leaderboard"
-      className={styles.glassContainer + " p-6"}
-    >
-      <div className="animate-pulse space-y-4">
-        <div className="h-8 bg-gray-200 dark:bg-white/20 rounded w-48"></div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className={styles.glassCard + " p-4 h-24"}></div>
-          ))}
-        </div>
+    <div role="status" aria-label="Loading leaderboard">
+      <div className="border-b border-rule pb-1.5">
+        <div className="h-5 w-48 animate-pulse bg-muted" />
+      </div>
+      <div className="divide-y divide-border">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="flex animate-pulse gap-3 py-3">
+            <div className="h-4 w-6 bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-1/3 bg-muted" />
+              <div className="h-3 w-2/3 bg-muted" />
+              <div className="h-1 w-full bg-muted" />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

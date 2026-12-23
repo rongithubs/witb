@@ -7,13 +7,14 @@ import type {
 } from "@/types/schemas";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ChevronDownIcon, ChevronUpIcon, Heart } from "lucide-react";
 import { useOWGRInfo } from "@/hooks/useOWGRInfo";
 import { useAuth } from "@/providers/auth-provider";
 import { useFavorites } from "@/providers/favorites-provider";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import heartStyles from "@/components/ui/heartAnimations.module.css";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 interface PlayerTableProps {
   players: Player[];
@@ -115,7 +116,7 @@ export function PlayerTable({
     const animation = favoriteAnimations.get(playerId);
     const isAnimating = animatingFavorites.has(playerId);
 
-    let classes = `${baseClasses} text-red-500`;
+    let classes = `${baseClasses} text-foreground`;
 
     // Add animation classes
     if (animation === "filling") {
@@ -208,18 +209,35 @@ export function PlayerTable({
     return "None";
   };
 
+  const heading = (
+    <SectionHeading
+      title="World ranking"
+      meta={
+        owgrInfo ? (
+          <span>
+            OWGR, updated {formatLastUpdated}
+            <span className="hidden sm:inline">
+              {" "}
+              · {owgrInfo.updated_count} players
+            </span>
+          </span>
+        ) : undefined
+      }
+    />
+  );
+
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-        <div className="p-6">
-          <div className="animate-pulse space-y-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-16 bg-gray-200 dark:bg-gray-700 rounded"
-              ></div>
-            ))}
-          </div>
+      <div>
+        {heading}
+        <div className="divide-y divide-border">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="flex animate-pulse items-center gap-4 py-3">
+              <div className="h-4 w-6 bg-muted" />
+              <div className="h-4 w-40 bg-muted" />
+              <div className="ml-auto h-4 w-20 bg-muted" />
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -227,383 +245,271 @@ export function PlayerTable({
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div className="text-center text-red-500">
+      <div>
+        {heading}
+        <p className="py-6 text-sm text-destructive">
           Error loading players: {error.message}
-        </div>
+        </p>
       </div>
     );
   }
 
+  const favoriteTitle = (playerId: string) =>
+    !user
+      ? "Sign in to add favorites"
+      : isFavorite(playerId)
+        ? "Remove from favorites"
+        : "Add to favorites";
+
+  const columns =
+    "md:grid md:grid-cols-[3rem_minmax(0,2.2fr)_3.5rem_minmax(0,3.4fr)_6rem_6rem] md:gap-4";
+
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-      {/* Desktop Table Header */}
-      <div className="hidden md:grid grid-cols-12 gap-4 p-4 pr-8 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-sm font-semibold text-gray-700 dark:text-gray-300">
-        <div className="col-span-1">Rank</div>
-        <div className="col-span-3">Player</div>
-        <div className="col-span-1">Country</div>
-        <div className="col-span-3">Key Clubs</div>
-        <div className="col-span-2">Updated</div>
-        <div className="col-span-2">Actions</div>
+    <div>
+      {heading}
+      <div className="tile px-4">
+      <div
+        className={`hidden border-b border-border py-2 ${columns}`}
+        aria-hidden="true"
+      >
+        <span className="text-xs text-muted-foreground">Pos</span>
+        <span className="text-xs text-muted-foreground">Player</span>
+        <span className="text-xs text-muted-foreground">Ctry</span>
+        <span className="text-xs text-muted-foreground">Driver · Putter · Ball</span>
+        <span className="text-xs text-muted-foreground">Updated</span>
+        <span className="sr-only">Actions</span>
       </div>
 
-      {/* OWGR Update Info Subheader - Mobile */}
-      {owgrInfo && (
-        <div className="md:hidden bg-blue-50 dark:bg-blue-950/30 border-b border-blue-200 dark:border-blue-800 px-4 py-3">
-          <div className="text-center text-sm text-blue-700 dark:text-blue-300">
-            <div className="font-medium">OWGR Rankings</div>
-            <div className="text-xs mt-1">Last updated {formatLastUpdated}</div>
-          </div>
-        </div>
-      )}
+      <div className="divide-y divide-border">
+        {players.map((player) => {
+          const isOpen = expandedRows.has(player.id);
+          const keyClubs = getKeyClubs(player.witb_items);
 
-      {/* OWGR Update Info Subheader - Desktop */}
-      {owgrInfo && (
-        <div className="hidden md:block bg-blue-50 dark:bg-blue-950/30 border-b border-blue-200 dark:border-blue-800 px-4 py-3">
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
-              <span className="font-medium">OWGR Rankings:</span>
-              <span>Last updated {formatLastUpdated}</span>
-            </div>
-            <div className="flex items-center gap-4 text-xs text-blue-600 dark:text-blue-400">
-              <span>{owgrInfo.updated_count} players updated</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Table Body */}
-      <div className="divide-y divide-gray-200 dark:divide-gray-700">
-        {players.map((player) => (
-          <div key={player.id}>
-            {/* Player Row */}
-            <div className="md:py-2 md:px-4 md:pr-6 sm:md:pr-8 md:lg:pr-12 md:hover:bg-gray-50 md:dark:hover:bg-gray-700/50 md:transition-colors">
-              {/* Mobile Minimal List Layout */}
-              <div className="md:hidden">
-                <div className="flex items-center justify-between py-3 px-4 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
-                  {/* Left side: Rank + Name + Date */}
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className="text-sm font-bold text-emerald-600 w-7 flex-shrink-0">
-                      #{player.ranking || "-"}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <span className="font-medium text-gray-900 dark:text-white block truncate text-sm">
-                        {player.name}
-                      </span>
-                    </div>
-                    <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
-                      {getCompactDate(player)}
-                    </span>
-                  </div>
-
-                  {/* Right side: Actions */}
-                  <div className="flex items-center gap-1 ml-3 flex-shrink-0">
-                    <Button
-                      onClick={() => toggleFavorite(player.id)}
-                      variant="ghost"
-                      size="sm"
-                      disabled={togglingFavorites.has(player.id) || !user}
-                      className="h-8 w-8 p-0 hover:bg-red-50 dark:hover:bg-red-900/20"
-                      title={
-                        !user
-                          ? "Sign in to add favorites"
-                          : isFavorite(player.id)
-                            ? "Remove from favorites"
-                            : "Add to favorites"
-                      }
-                    >
-                      <Heart className={getHeartClasses(player.id, "sm")} />
-                    </Button>
-                    <Button
-                      onClick={() => toggleRowExpansion(player.id)}
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                    >
-                      {expandedRows.has(player.id) ? (
-                        <ChevronUpIcon className="h-4 w-4 text-emerald-600" />
-                      ) : (
-                        <ChevronDownIcon className="h-4 w-4 text-emerald-600" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Desktop Grid Layout */}
-              <div className="hidden md:grid grid-cols-12 gap-4">
-                {/* Rank */}
-                <div className="col-span-1 flex items-center">
-                  <span className="font-bold text-gray-900 dark:text-white">
-                    {player.ranking ? `#${player.ranking}` : "-"}
+          return (
+            <div key={player.id}>
+              {/* Mobile row */}
+              <div className="flex items-center gap-3 py-2.5 md:hidden">
+                <span className="figures w-8 shrink-0 text-base font-bold leading-none text-foreground">
+                  {player.ranking || "-"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleRowExpansion(player.id)}
+                  aria-expanded={isOpen}
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <span className="block truncate font-semibold text-foreground">
+                    {player.name}
                   </span>
-                </div>
-
-                {/* Player */}
-                <div className="col-span-3 flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-200 dark:bg-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-200 text-xs font-bold flex-shrink-0">
-                    {player.name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-900 dark:text-white">
-                      {player.name}
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">
-                      Primary brand: {getPrimaryBrand(player.witb_items)}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Country */}
-                <div className="col-span-1 flex items-center">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300 uppercase">
-                    {player.country.slice(0, 3)}
-                  </span>
-                </div>
-
-                {/* Key Clubs */}
-                <div className="col-span-3 flex items-center">
-                  <div className="flex flex-wrap gap-1">
-                    {getKeyClubs(player.witb_items).map((club, index) => (
-                      <Badge
-                        key={index}
-                        variant="secondary"
-                        className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs px-1.5 py-0.5"
-                      >
-                        {club.category}: {club.brand} {club.model.slice(0, 10)}
-                        {club.model.length > 10 ? "..." : ""}
-                      </Badge>
-                    ))}
-                    {getKeyClubs(player.witb_items).length === 0 && (
-                      <span className="text-sm text-gray-400 dark:text-gray-500">
-                        No key clubs
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Updated */}
-                <div className="col-span-2 flex items-center">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    {getLastUpdated(player)}
-                  </span>
-                </div>
-
-                {/* Actions */}
-                <div className="col-span-2 flex items-center justify-start pr-6 gap-2">
+                </button>
+                <span className="figures shrink-0 text-xs text-muted-foreground">
+                  {getCompactDate(player)}
+                </span>
+                <div className="flex shrink-0 items-center">
                   <Button
                     onClick={() => toggleFavorite(player.id)}
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
                     disabled={togglingFavorites.has(player.id) || !user}
-                    className={getButtonClasses(
-                      player.id,
-                      "h-8 px-2 border-gray-200 dark:border-gray-700 hover:border-red-300 hover:bg-red-50 dark:hover:bg-red-900/20",
-                    )}
-                    title={
-                      !user
-                        ? "Sign in to add favorites"
-                        : isFavorite(player.id)
-                          ? "Remove from favorites"
-                          : "Add to favorites"
-                    }
+                    className="h-8 w-8 p-0"
+                    title={favoriteTitle(player.id)}
                   >
                     <Heart className={getHeartClasses(player.id, "sm")} />
                   </Button>
                   <Button
                     onClick={() => toggleRowExpansion(player.id)}
-                    variant="default"
+                    variant="ghost"
                     size="sm"
-                    className="bg-gray-900 hover:bg-gray-800 text-white text-xs px-3 py-1 h-8"
+                    aria-label={isOpen ? "Hide bag" : "Show bag"}
+                    className="h-8 w-8 p-0"
                   >
-                    <span className="mr-1">View WITB</span>
-                    {expandedRows.has(player.id) ? (
-                      <ChevronUpIcon className="h-3 w-3" />
+                    {isOpen ? (
+                      <ChevronUpIcon className="h-4 w-4" />
                     ) : (
-                      <ChevronDownIcon className="h-3 w-3" />
+                      <ChevronDownIcon className="h-4 w-4" />
                     )}
                   </Button>
                 </div>
               </div>
-            </div>
 
-            {/* Expanded WITB Details */}
-            <div
-              className={`transition-all duration-500 ease-in-out overflow-hidden ${
-                expandedRows.has(player.id)
-                  ? "max-h-[3000px] opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
-              <div className="bg-gray-50 dark:bg-gray-900/30 border-t border-gray-200 dark:border-gray-700">
-                <div
-                  className={`p-4 md:p-6 transition-all duration-300 delay-200 ${
-                    expandedRows.has(player.id)
-                      ? "translate-y-0"
-                      : "translate-y-4"
-                  }`}
-                >
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                    Complete WITB - {player.name}
-                  </h3>
+              {/* Desktop row */}
+              <div
+                className={`hidden items-center py-3 ${columns}`}
+              >
+                <span className="figures text-lg font-bold leading-none text-foreground">
+                  {player.ranking ?? "-"}
+                </span>
 
-                  {/* Player Details - Mobile Only */}
-                  <div className="md:hidden mb-6 p-4 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-4">
-                        <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                          <span className="text-lg">🌍</span>
-                          <span className="font-medium">{player.country}</span>
-                        </span>
-                        <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                          <span className="text-lg">🏌️</span>
-                          <span className="font-medium">
-                            {getPrimaryBrand(player.witb_items)}
+                <div className="min-w-0">
+                  <div className="truncate font-semibold leading-tight text-foreground">
+                    {player.name}
+                  </div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    Mostly {getPrimaryBrand(player.witb_items)}
+                  </div>
+                </div>
+
+                <span className="figures text-xs uppercase text-muted-foreground">
+                  {player.country.slice(0, 3)}
+                </span>
+
+                <div className="min-w-0 text-sm">
+                  {keyClubs.length === 0 ? (
+                    <span className="text-muted-foreground">No key clubs</span>
+                  ) : (
+                    <ul className="space-y-0.5">
+                      {keyClubs.map((club, index) => (
+                        <li key={index} className="flex min-w-0 items-center gap-2">
+                          <span className="w-12 shrink-0 text-xs leading-5 text-muted-foreground">
+                            {club.category}
                           </span>
-                        </span>
-                      </div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">
-                        <span className="font-medium">Last Updated:</span>{" "}
-                        {getLastUpdated(player)}
-                      </div>
-                    </div>
+                          <BrandMark brand={club.brand} />
+                          <span className="truncate text-foreground">
+                            {club.model}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <span className="figures text-xs text-muted-foreground">
+                  {getLastUpdated(player)}
+                </span>
+
+                <div className="flex items-center justify-end gap-1">
+                  <Button
+                    onClick={() => toggleFavorite(player.id)}
+                    variant="ghost"
+                    size="sm"
+                    disabled={togglingFavorites.has(player.id) || !user}
+                    className={getButtonClasses(player.id, "h-8 w-8 p-0")}
+                    title={favoriteTitle(player.id)}
+                  >
+                    <Heart className={getHeartClasses(player.id, "sm")} />
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => toggleRowExpansion(player.id)}
+                    aria-expanded={isOpen}
+                    className="inline-flex h-8 items-center gap-1 rounded-md bg-muted px-2.5 text-sm font-medium text-foreground hover:bg-accent"
+                  >
+                    Bag
+                    {isOpen ? (
+                      <ChevronUpIcon className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDownIcon className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Bag sheet */}
+              {isOpen && (
+                <div className="tile mb-4 px-4 md:ml-[3rem] md:px-5">
+                  <div className="flex items-baseline justify-between gap-4 pb-1 pt-3">
+                    <h3 className="font-display text-lg font-bold text-foreground">
+                      Complete WITB - {player.name}
+                    </h3>
+                    <span className="figures hidden text-xs text-muted-foreground md:inline">
+                      {player.witb_items.length} items
+                    </span>
                   </div>
 
+                  <p className="pb-2 text-xs text-muted-foreground md:hidden">
+                    {player.country} · Mostly{" "}
+                    {getPrimaryBrand(player.witb_items)} · Updated{" "}
+                    {getLastUpdated(player)}
+                  </p>
+
                   {player.witb_items.length === 0 ? (
-                    <div className="text-center py-8">
-                      <div className="text-gray-400 text-3xl mb-2">⛳</div>
-                      <p className="text-gray-500 dark:text-gray-400">
-                        No equipment data available
-                      </p>
-                    </div>
+                    <p className="py-6 text-sm text-muted-foreground">
+                      No equipment data available
+                    </p>
                   ) : (
                     <>
-                      {/* Mobile Equipment List - Simple List */}
-                      <div className="md:hidden">
+                      <ul className="divide-y divide-border md:hidden">
                         {player.witb_items.map((club, index) => (
-                          <div
+                          <li
                             key={index}
-                            className="flex items-start justify-between py-4 px-4 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50/30 dark:hover:bg-gray-700/10 transition-colors last:border-b-0"
-                            style={{
-                              animationDelay: `${index * 50}ms`,
-                              animation: expandedRows.has(player.id)
-                                ? "fadeInUp 0.3s ease-out forwards"
-                                : "none",
-                            }}
+                            className="flex items-start justify-between gap-3 py-2.5"
                           >
-                            {/* Left: Category + Brand/Model + Specs */}
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start gap-3">
-                                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300 px-2 py-1 rounded-md w-16 text-center flex-shrink-0">
-                                  {club.category}
-                                </span>
-                                <div className="flex-1 min-w-0">
-                                  <div className="font-semibold text-gray-900 dark:text-white text-sm">
-                                    {club.brand}
-                                  </div>
-                                  <div className="text-sm text-gray-600 dark:text-gray-400 truncate">
-                                    {club.model}
-                                  </div>
-                                  {(club.loft || club.shaft) && (
-                                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
-                                      {club.loft}
-                                      {club.loft && club.shaft && " • "}
-                                      {club.shaft}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
+                            <div className="min-w-0">
+                              <p className="text-xs text-muted-foreground">
+                                {club.category}
+                              </p>
+                              <p className="flex items-center gap-2 text-sm text-foreground">
+                                <BrandMark brand={club.brand} />
+                                <span className="truncate">{club.model}</span>
+                              </p>
+                              {(club.loft || club.shaft) && (
+                                <p className="truncate text-xs text-muted-foreground">
+                                  {club.loft}
+                                  {club.loft && club.shaft && " · "}
+                                  {club.shaft}
+                                </p>
+                              )}
                             </div>
-
-                            {/* Right: Price Action */}
-                            <div className="flex items-start gap-1 flex-shrink-0">
-                              <PriceButton
-                                witbItem={club}
-                                variant="ghost"
-                                size="sm"
-                                className="text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                              />
-                            </div>
-                          </div>
+                            <PriceButton
+                              witbItem={club}
+                              variant="ghost"
+                              size="sm"
+                            />
+                          </li>
                         ))}
-                      </div>
+                      </ul>
 
-                      {/* Desktop Table Layout */}
-                      <div className="hidden md:block overflow-x-auto">
-                        <table className="w-full">
-                          {/* Table Header */}
+                      <div className="hidden overflow-x-auto md:block">
+                        <table className="w-full text-sm">
                           <thead>
-                            <tr className="border-b border-gray-200 dark:border-gray-600">
-                              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                Club
-                              </th>
-                              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                Brand
-                              </th>
-                              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                Model
-                              </th>
-                              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                Loft/Grind
-                              </th>
-                              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                Shaft
-                              </th>
-                              <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                Actions
-                              </th>
+                            <tr className="border-b border-border text-left">
+                              <th className="py-2 pr-4 text-xs font-normal text-muted-foreground">Club</th>
+                              <th className="py-2 pr-4 text-xs font-normal text-muted-foreground">Brand</th>
+                              <th className="py-2 pr-4 text-xs font-normal text-muted-foreground">Model</th>
+                              <th className="py-2 pr-4 text-xs font-normal text-muted-foreground">Loft/Grind</th>
+                              <th className="py-2 pr-4 text-xs font-normal text-muted-foreground">Shaft</th>
+                              <th className="py-2 text-right text-xs font-normal text-muted-foreground">Actions</th>
                             </tr>
                           </thead>
-
-                          {/* Table Body */}
-                          <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
+                          <tbody className="divide-y divide-border">
                             {player.witb_items.map((club, index) => (
-                              <tr
-                                key={index}
-                                className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                              >
-                                <td className="py-3 px-4 text-sm font-medium text-gray-900 dark:text-white">
+                              <tr key={index} className="align-top">
+                                <td className="py-2 pr-4 font-medium text-foreground">
                                   {club.category}
                                 </td>
-                                <td className="py-3 px-4 text-sm text-gray-700 dark:text-gray-300">
-                                  {club.brand}
+                                <td className="py-2 pr-4 align-middle">
+                                  <BrandMark brand={club.brand} />
+                                  <span className="sr-only">{club.brand}</span>
                                 </td>
-                                <td className="py-3 px-4 text-sm text-blue-600 dark:text-blue-400 font-medium">
+                                <td className="py-2 pr-4 text-foreground">
                                   {club.model}
                                 </td>
-                                <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
+                                <td className="figures py-2 pr-4 text-muted-foreground">
                                   {club.loft || "-"}
                                 </td>
-                                <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
+                                <td className="py-2 pr-4 text-muted-foreground">
                                   {club.shaft || "-"}
                                 </td>
-                                <td className="py-3 px-4">
-                                  <div className="flex items-center gap-2">
+                                <td className="py-1 text-right">
+                                  <div className="flex items-center justify-end gap-1">
                                     <PriceButton
                                       witbItem={club}
-                                      variant="outline"
+                                      variant="ghost"
                                       size="sm"
-                                      className="text-xs px-2 py-1 h-6"
                                     />
                                     {club.product_url ? (
                                       <Button
                                         size="sm"
-                                        variant="outline"
+                                        variant="ghost"
                                         onClick={() =>
-                                          window.open(
-                                            club.product_url,
-                                            "_blank",
-                                          )
+                                          window.open(club.product_url, "_blank")
                                         }
-                                        className="text-xs px-2 py-1 h-6"
+                                        className="h-7 px-2 text-xs underline underline-offset-4"
                                       >
                                         View
                                       </Button>
                                     ) : (
-                                      <span className="text-xs text-gray-400">
+                                      <span className="w-10 text-center text-xs text-muted-foreground">
                                         -
                                       </span>
                                     )}
@@ -617,104 +523,51 @@ export function PlayerTable({
                     </>
                   )}
                 </div>
-              </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Pagination Controls - Mobile-Optimized */}
-      {playersResponse && playersResponse.total_pages > 1 && (
-        <div className="border-t border-gray-200 dark:border-gray-700 p-4 sm:p-6">
-          {/* Mobile Pagination */}
-          <div className="flex sm:hidden flex-col gap-4">
-            <div className="text-center">
-              <div className="text-lg font-semibold text-gray-900 dark:text-white">
-                {isLoading
-                  ? "Loading..."
-                  : `Page ${page} of ${playersResponse.total_pages}`}
-              </div>
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                {isLoading ? "" : `${playersResponse.total} players total`}
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => onPageChange(page - 1)}
-                disabled={page <= 1 || isLoading}
-                className="flex-1 h-12 text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-xl"
-              >
-                {isLoading ? "..." : "← Previous"}
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => onPageChange(page + 1)}
-                disabled={page >= playersResponse.total_pages || isLoading}
-                className="flex-1 h-12 text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed rounded-xl"
-              >
-                {isLoading ? "..." : "Next →"}
-              </Button>
-            </div>
-          </div>
+      </div>
 
-          {/* Desktop Pagination */}
-          <div className="hidden sm:flex justify-between items-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onPageChange(page - 1)}
-              disabled={page <= 1 || isLoading}
-              className="disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-lg"
-            >
-              {isLoading ? "..." : "← Previous"}
-            </Button>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {isLoading
-                  ? "Loading..."
-                  : `Page ${page} of ${playersResponse.total_pages}`}
-              </span>
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {isLoading ? "" : `${playersResponse.total} players total`}
-              </span>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onPageChange(page + 1)}
-              disabled={page >= playersResponse.total_pages || isLoading}
-              className="disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-lg"
-            >
-              {isLoading ? "..." : "Next →"}
-            </Button>
-          </div>
-        </div>
+      {playersResponse && playersResponse.total_pages > 1 && (
+        <nav
+          aria-label="Ranking pages"
+          className="mt-2 flex items-center justify-between pt-1"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1 || isLoading}
+            className="px-2 text-sm font-medium"
+          >
+            ← Previous
+          </Button>
+          <span className="figures text-xs text-muted-foreground">
+            Page {page} of {playersResponse.total_pages}
+            <span className="hidden sm:inline">
+              {" "}
+              · {playersResponse.total} players
+            </span>
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= playersResponse.total_pages || isLoading}
+            className="px-2 text-sm font-medium"
+          >
+            Next →
+          </Button>
+        </nav>
       )}
 
-      {/* Data Source Disclaimer */}
-      <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-900/30">
-        <p className="text-sm text-gray-500 dark:text-gray-400 italic text-center">
-          Equipment data scraped from PGA Club Tracker with intelligent sync
-          technology.
-        </p>
-      </div>
-
-      {/* CSS Animations */}
-      <style jsx>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
+      <p className="mt-4 text-xs text-muted-foreground">
+        Equipment from the PGA TOUR Club Tracker. Rankings from the Official
+        World Golf Ranking.
+      </p>
     </div>
   );
 }
