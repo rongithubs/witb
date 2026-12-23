@@ -56,7 +56,7 @@ function PodiumPlayer({
 
   return (
     <li
-      className={`banner-rise group/player relative flex min-w-0 transition-[translate] duration-300 ease-out hover:-translate-y-1.5 focus-within:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-within:translate-y-0 flex-col items-center justify-end px-1 py-4 text-center sm:px-3 md:px-6 md:py-6 ${ORDER[medal]}`}
+      className={`banner-rise group/player relative flex min-w-0 transition-[translate,scale,filter] duration-300 ease-out hover:-translate-y-3 hover:scale-[1.04] hover:drop-shadow-[0_14px_18px_color-mix(in_oklab,var(--flag)_28%,transparent)] focus-within:-translate-y-3 focus-within:scale-[1.04] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 motion-reduce:focus-within:translate-y-0 motion-reduce:focus-within:scale-100 flex-col items-center justify-end px-1 py-4 text-center sm:px-3 md:px-6 md:py-6 ${ORDER[medal]}`}
       style={{
         animationDelay: `${RISE_DELAY_MS[medal]}ms`,
         background: isFirst
