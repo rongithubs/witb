@@ -9,31 +9,15 @@ export default function AuthCallback() {
   const [status, setStatus] = useState('Processing...')
 
   useEffect(() => {
-    console.log('🔄 Auth callback page loaded')
-    console.log('🌐 Full URL:', window.location.href)
-    console.log('🔗 Hash:', window.location.hash)
-    
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log('🎯 Auth event in callback:', event)
-        console.log('👤 Session in callback:', !!session)
-        console.log('📧 Email in callback:', session?.user?.email)
-
-        if (event === 'SIGNED_IN' && session) {
-          console.log('✅ Successfully signed in!')
-          setStatus('Success! Redirecting...')
-          setTimeout(() => {
-            router.push('/?welcome=true')
-          }, 1500)
-        } else if (event === 'TOKEN_REFRESHED' && session) {
-          console.log('🔄 Token refreshed')
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
           setStatus('Success! Redirecting...')
           setTimeout(() => {
             router.push('/?welcome=true')
           }, 1500)
         } else {
-          console.log('⚠️ No session after auth event:', event)
           setTimeout(() => {
             router.push('/')
           }, 3000)

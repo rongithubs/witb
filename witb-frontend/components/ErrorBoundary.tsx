@@ -57,16 +57,3 @@ export class ErrorBoundary extends Component<Props, State> {
     return this.props.children;
   }
 }
-
-export function withErrorBoundary<T extends object>(
-  Component: React.ComponentType<T>,
-  fallback?: ReactNode
-) {
-  return function WithErrorBoundaryComponent(props: T) {
-    return (
-      <ErrorBoundary fallback={fallback}>
-        <Component {...props} />
-      </ErrorBoundary>
-    );
-  };
-}
