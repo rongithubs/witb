@@ -8,7 +8,7 @@ import {
 
 type PlayerPhotoProps = {
   name: string;
-  size?: "xs" | "sm" | "lg" | "xl";
+  size?: "xs" | "sm" | "lg" | "xl" | "podium" | "podiumLead";
   /** Show the photographer and license behind an info icon on the photo */
   showCredit?: boolean;
 };
@@ -18,6 +18,8 @@ const SIZES = {
   sm: { box: "h-12 w-12", px: 48, text: "text-sm", icon: "h-4 w-4 text-[0.6rem]" },
   lg: { box: "h-20 w-20 sm:h-24 sm:w-24", px: 96, text: "text-2xl", icon: "h-5 w-5 text-xs" },
   xl: { box: "h-28 w-28 sm:h-32 sm:w-32", px: 128, text: "text-3xl", icon: "h-5 w-5 text-xs" },
+  podium: { box: "h-14 w-14 sm:h-20 sm:w-20 md:h-24 md:w-24", px: 96, text: "text-base md:text-2xl", icon: "h-4 w-4 text-[0.6rem] md:h-5 md:w-5 md:text-xs" },
+  podiumLead: { box: "h-20 w-20 sm:h-24 sm:w-24 md:h-32 md:w-32", px: 128, text: "text-xl md:text-3xl", icon: "h-4 w-4 text-[0.6rem] md:h-5 md:w-5 md:text-xs" },
 };
 
 export function PhotoCredit({ photo }: { photo: PlayerPhotoData }) {
@@ -106,7 +108,7 @@ export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhot
           <span
             id={tooltipId}
             role="tooltip"
-            className="invisible absolute left-1/2 top-full z-20 mt-2 w-56 -translate-x-1/2 rounded-md bg-popover px-3 py-2 text-left text-[0.7rem] font-normal normal-case leading-snug tracking-normal text-muted-foreground opacity-0 shadow-lg ring-1 ring-border transition-opacity group-focus-within/photo:visible group-focus-within/photo:opacity-100 group-hover/photo:visible group-hover/photo:opacity-100"
+            className="invisible absolute left-1/2 top-full z-20 mt-2 w-44 -translate-x-1/2 rounded-md bg-popover md:w-56 px-3 py-2 text-left text-[0.7rem] font-normal normal-case leading-snug tracking-normal text-muted-foreground opacity-0 shadow-lg ring-1 ring-border transition-opacity group-focus-within/photo:visible group-focus-within/photo:opacity-100 group-hover/photo:visible group-hover/photo:opacity-100"
           >
             <PhotoCredit photo={photo} />
           </span>
