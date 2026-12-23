@@ -8,6 +8,7 @@ import {
 } from '../player-photos';
 
 const samplePhoto: PlayerPhoto = {
+  player: 'Sample Golfer',
   file: 'File:Sample Golfer.jpg',
   imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/aa/Sample_Golfer.jpg',
   author: 'Sample Photographer',
@@ -70,12 +71,14 @@ describe('PLAYER_PHOTOS', () => {
         reusable: isReusableLicense(photo.license),
         host: new URL(photo.imageUrl).hostname,
         hasAuthor: photo.author.trim().length > 0,
+        hasPlayer: photo.player.trim().length > 0,
         licenseLink: photo.licenseUrl.startsWith('https://creativecommons.org/'),
         file: photo.file.startsWith('File:'),
       }).toEqual({
         reusable: true,
         host: 'upload.wikimedia.org',
         hasAuthor: true,
+        hasPlayer: true,
         licenseLink: true,
         file: true,
       });

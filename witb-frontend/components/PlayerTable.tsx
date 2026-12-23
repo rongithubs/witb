@@ -267,7 +267,7 @@ export function PlayerTable({
         : "Add to favorites";
 
   const columns =
-    "md:grid md:grid-cols-[3rem_minmax(0,2.2fr)_3.5rem_minmax(0,3.4fr)_6rem_6rem] md:gap-4";
+    "md:grid md:grid-cols-[3rem_minmax(0,2.6fr)_3.5rem_minmax(0,3.4fr)_6rem_6rem] md:gap-4";
 
   return (
     <div>
@@ -297,6 +297,7 @@ export function PlayerTable({
                 <span className="figures w-8 shrink-0 text-base font-bold leading-none text-foreground">
                   {player.ranking || "-"}
                 </span>
+                <PlayerPhoto name={player.name} size="xs" />
                 <button
                   type="button"
                   onClick={() => toggleRowExpansion(player.id)}
@@ -345,12 +346,15 @@ export function PlayerTable({
                   {player.ranking ?? "-"}
                 </span>
 
-                <div className="min-w-0">
-                  <div className="truncate font-semibold leading-tight text-foreground">
-                    {player.name}
-                  </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    Mostly {getPrimaryBrand(player.witb_items)}
+                <div className="flex min-w-0 items-center gap-3">
+                  <PlayerPhoto name={player.name} size="xs" />
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold leading-tight text-foreground">
+                      {player.name}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      Mostly {getPrimaryBrand(player.witb_items)}
+                    </div>
                   </div>
                 </div>
 
@@ -413,12 +417,9 @@ export function PlayerTable({
               {isOpen && (
                 <div className="tile mb-4 px-4 md:ml-[3rem] md:px-5">
                   <div className="flex items-end justify-between gap-4 pb-1 pt-3">
-                    <div className="flex min-w-0 items-end gap-3">
-                    <PlayerPhoto name={player.name} />
                     <h3 className="font-display text-lg font-bold text-foreground">
                       Complete WITB - {player.name}
                     </h3>
-                    </div>
                     <span className="figures hidden text-xs text-muted-foreground md:inline">
                       {player.witb_items.length} items
                     </span>

@@ -18,31 +18,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const MEDAL_STYLE: Record<
-  Medal,
-  { label: string; ring: string; text: string; step: string; order: string }
-> = {
-  gold: {
-    label: "Gold",
-    ring: "ring-[#d4b47a]/70",
-    text: "text-[#d4b47a]",
-    step: "md:h-24",
-    order: "order-1 md:order-2",
-  },
-  silver: {
-    label: "Silver",
-    ring: "ring-[#c4c8d0]/60",
-    text: "text-[#c4c8d0]",
-    step: "md:h-16",
-    order: "order-2 md:order-1",
-  },
-  bronze: {
-    label: "Bronze",
-    ring: "ring-[#bd8659]/60",
-    text: "text-[#bd8659]",
-    step: "md:h-10",
-    order: "order-3 md:order-3",
-  },
+const PODIUM_LAYOUT: Record<Medal, { step: string; order: string }> = {
+  gold: { step: "md:h-24", order: "order-1 md:order-2" },
+  silver: { step: "md:h-16", order: "order-2 md:order-1" },
+  bronze: { step: "md:h-10", order: "order-3 md:order-3" },
 };
 
 function PodiumCard({
@@ -53,17 +32,15 @@ function PodiumCard({
   onViewBag: () => void;
 }) {
   const { player, medal, rank } = spot;
-  const style = MEDAL_STYLE[medal];
+  const layout = PODIUM_LAYOUT[medal];
   const brand = getPrimaryBrand(player.witb_items);
 
   return (
-    <li className={`flex flex-col ${style.order}`}>
+    <li className={`flex flex-col ${layout.order}`}>
       <article
-        className={`group flex flex-1 flex-col items-center rounded-lg bg-card px-5 pb-5 pt-6 text-center ring-1 ${style.ring} transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-within:-translate-y-1.5 motion-reduce:transform-none`}
+        className={`group flex flex-1 flex-col items-center rounded-lg bg-card px-5 pb-5 pt-6 text-center ring-1 ring-border transition-transform duration-200 ease-out hover:-translate-y-1.5 focus-within:-translate-y-1.5 motion-reduce:transform-none`}
       >
-        <p className={`text-sm font-semibold ${style.text}`}>
-          {style.label} · No. {rank}
-        </p>
+        <p className="kicker">No. {rank} in the world</p>
         <div className="mt-4">
           <PlayerPhoto name={player.name} size="xl" />
         </div>
@@ -88,9 +65,9 @@ function PodiumCard({
       </article>
       <div
         aria-hidden="true"
-        className={`mt-2 hidden items-start justify-center rounded-t-md bg-muted md:flex ${style.step}`}
+        className={`mt-2 hidden items-start justify-center rounded-t-md bg-muted md:flex ${layout.step}`}
       >
-        <span className={`figures pt-2 text-xl font-bold ${style.text}`}>{rank}</span>
+        <span className="figures pt-2 text-xl font-bold text-muted-foreground">{rank}</span>
       </div>
     </li>
   );

@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { FavoritesProvider } from "@/providers/favorites-provider";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -29,7 +30,10 @@ export default function RootLayout({
       >
         <ThemeProvider defaultTheme="dark" storageKey="witb-ui-theme">
           <AuthProvider>
-            <FavoritesProvider>{children}</FavoritesProvider>
+            <FavoritesProvider>
+              {children}
+              <SiteFooter />
+            </FavoritesProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>
