@@ -31,6 +31,48 @@ const PHONE_SHEET = [
   "max-md:data-[state=closed]:slide-out-to-left-0 max-md:data-[state=closed]:slide-out-to-bottom-10 max-md:data-[state=closed]:zoom-out-100",
 ].join(" ");
 
+/** Where the average sits between the lowest and highest price, as a percentage. */
+export function averagePosition({ minPrice, maxPrice, averagePrice }: PriceSummary): number {
+  if (maxPrice <= minPrice) return 50;
+  const pct = ((averagePrice - minPrice) / (maxPrice - minPrice)) * 100;
+  return Math.min(100, Math.max(0, pct));
+}
+
+/** Phone summary: a bar from lowest to highest price, with a dot at the average. */
+function PriceRangeBar({ summary }: { summary: PriceSummary }) {
+  const position = averagePosition(summary);
+  const labelPosition = Math.min(78, Math.max(22, position));
+  return (
+    <div className="mt-3 md:hidden" data-testid="price-range-bar">
+      <div className="mb-1 flex justify-between text-[0.7rem] text-muted-foreground">
+        <span>Lowest</span>
+        <span>{summary.listingCount} listings</span>
+        <span>Highest</span>
+      </div>
+      <div
+        className="relative h-1.5 rounded-full"
+        style={{
+          background:
+            "linear-gradient(90deg, color-mix(in oklab, var(--flag) 25%, transparent), color-mix(in oklab, var(--flag) 60%, transparent))",
+        }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-flag shadow-[0_0_0_3px_var(--background)]"
+          style={{ left: `${position}%` }}
+        />
+      </div>
+      <div className="relative mt-1.5 flex justify-between text-sm font-bold tabular-nums text-foreground">
+        <span>{formatUsd(summary.minPrice, { wholeDollars: true })}</span>
+        <span className="absolute -translate-x-1/2 text-flag" style={{ left: `${labelPosition}%` }}>
+          avg {formatUsd(summary.averagePrice, { wholeDollars: true })}
+        </span>
+        <span>{formatUsd(summary.maxPrice, { wholeDollars: true })}</span>
+      </div>
+    </div>
+  );
+}
+
 interface PricingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -177,7 +219,10 @@ export function PricingModal({
 
           {/* Price Summary */}
           {priceStats && (
-            <div className="mt-2 grid grid-cols-4 gap-1.5 md:gap-2">
+            <PriceRangeBar summary={priceStats} />
+          )}
+          {priceStats && (
+            <div className="mt-2 hidden grid-cols-4 gap-2 md:grid">
               <div className="text-center px-1 py-1.5 md:px-3 md:py-2 bg-accent rounded">
                 <div className="text-sm font-bold tabular-nums md:text-lg text-flag">
                   {formatUsd(priceStats.minPrice)}
