@@ -151,6 +151,13 @@ html {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Nothing on the page should ever make a phone scroll sideways. clip (not hidden)
+   keeps the sticky header working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 @media (max-width: 768px) {
   input,
   button,

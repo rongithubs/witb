@@ -108,7 +108,7 @@ export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhot
           <span
             id={tooltipId}
             role="tooltip"
-            className="invisible absolute left-1/2 top-full z-20 mt-2 w-44 -translate-x-1/2 rounded-md bg-popover md:w-56 px-3 py-2 text-left text-[0.7rem] font-normal normal-case leading-snug tracking-normal text-muted-foreground opacity-0 shadow-lg ring-1 ring-border transition-opacity group-focus-within/photo:visible group-focus-within/photo:opacity-100 group-hover/photo:visible group-hover/photo:opacity-100"
+            className="absolute left-1/2 top-full z-20 mt-2 hidden w-44 -translate-x-1/2 rounded-md bg-popover px-3 py-2 text-left text-[0.7rem] font-normal normal-case leading-snug tracking-normal text-muted-foreground shadow-lg ring-1 ring-border group-focus-within/photo:block group-hover/photo:block md:w-56"
           >
             <PhotoCredit photo={photo} />
           </span>
