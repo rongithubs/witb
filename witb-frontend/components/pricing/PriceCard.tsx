@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Star, MapPin, Truck } from 'lucide-react';
@@ -12,6 +13,7 @@ interface PriceCardProps {
 }
 
 export function PriceCard({ product, className = '' }: PriceCardProps) {
+  const [imageFailed, setImageFailed] = useState(false);
   const handleViewListing = () => {
     window.open(product.listing_url, '_blank', 'noopener,noreferrer');
   };
@@ -29,10 +31,45 @@ export function PriceCard({ product, className = '' }: PriceCardProps) {
     return `${percentage}%`;
   };
 
+  const shipping = product.price_info.shipping_cost;
+  const shippingNote =
+    shipping === 0 ? 'Free shipping' : shipping && shipping > 0 ? `+${formatUsd(shipping)} shipping` : null;
+
   return (
+    <>
+    <button
+      type="button"
+      onClick={handleViewListing}
+      className={`flex w-full items-center gap-3 border-b border-border py-2.5 text-left transition-colors active:bg-accent md:hidden ${className}`}
+    >
+      {product.image_url && !imageFailed ? (
+        <img
+          src={product.image_url}
+          alt=""
+          loading="lazy"
+          onError={() => setImageFailed(true)}
+          className="h-12 w-12 shrink-0 rounded-md border border-border bg-white object-contain"
+        />
+      ) : (
+        <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-md bg-muted" />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline gap-2">
+          <span className="text-base font-bold tabular-nums text-flag">
+            {formatUsd(product.price_info.current_price)}
+          </span>
+          <span className="truncate text-xs text-muted-foreground">
+            {[product.price_info.condition, shippingNote].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+        <span className="block truncate text-sm text-foreground">{product.title}</span>
+      </span>
+      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+      <span className="sr-only">View on eBay</span>
+    </button>
     <div className={`
-      bg-card rounded-lg border border-border 
-      p-4 transition-colors hover:border-flag/60
+      hidden bg-card rounded-lg border border-border 
+      p-4 transition-colors hover:border-flag/60 md:block
       ${className}
     `}>
       {/* Header with Image and Title */}
@@ -95,11 +132,11 @@ export function PriceCard({ product, className = '' }: PriceCardProps) {
           )}
         </div>
         
-        {product.price_info.shipping_cost && product.price_info.shipping_cost > 0 && (
+        {shipping !== undefined && shipping > 0 && (
           <div className="flex items-center gap-1 mt-1">
             <Truck className="h-3 w-3 text-muted-foreground" />
             <span className="text-sm text-muted-foreground">
-              +{formatUsd(product.price_info.shipping_cost)} shipping
+              +{formatUsd(shipping)} shipping
             </span>
           </div>
         )}
@@ -150,5 +187,6 @@ export function PriceCard({ product, className = '' }: PriceCardProps) {
         View on eBay
       </Button>
     </div>
+    </>
   );
 }

@@ -33,6 +33,12 @@ describe('PlayerPhoto', () => {
     });
   });
 
+  test('keeps the closed credit box out of the layout so phones never scroll sideways', () => {
+    render(<PlayerPhoto name={listedPlayer.player} size="podium" />);
+
+    expect(screen.getByRole('tooltip').classList.contains('hidden')).toBe(true);
+  });
+
   test('leaves the info mark off when credit is hidden', () => {
     render(<PlayerPhoto name={listedPlayer.player} showCredit={false} />);
 
