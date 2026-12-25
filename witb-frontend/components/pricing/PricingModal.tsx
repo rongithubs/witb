@@ -38,13 +38,13 @@ export function averagePosition({ minPrice, maxPrice, averagePrice }: PriceSumma
   return Math.min(100, Math.max(0, pct));
 }
 
-/** Phone summary: a bar from lowest to highest price, with a dot at the average. */
+/** Price summary: a bar from lowest to highest price, with a dot at the average. */
 function PriceRangeBar({ summary }: { summary: PriceSummary }) {
   const position = averagePosition(summary);
   const labelPosition = Math.min(78, Math.max(22, position));
   return (
-    <div className="mt-3 md:hidden" data-testid="price-range-bar">
-      <div className="mb-1 flex justify-between text-[0.7rem] text-muted-foreground">
+    <div className="mt-3 md:mt-4" data-testid="price-range-bar">
+      <div className="mb-1 flex justify-between text-[0.7rem] text-muted-foreground md:text-xs">
         <span>Lowest</span>
         <span>{summary.listingCount} listings</span>
         <span>Highest</span>
@@ -62,7 +62,7 @@ function PriceRangeBar({ summary }: { summary: PriceSummary }) {
           style={{ left: `${position}%` }}
         />
       </div>
-      <div className="relative mt-1.5 flex justify-between text-sm font-bold tabular-nums text-foreground">
+      <div className="relative mt-1.5 flex justify-between text-sm font-bold tabular-nums text-foreground md:text-base">
         <span>{formatUsd(summary.minPrice, { wholeDollars: true })}</span>
         <span className="absolute -translate-x-1/2 text-flag" style={{ left: `${labelPosition}%` }}>
           avg {formatUsd(summary.averagePrice, { wholeDollars: true })}
@@ -220,42 +220,6 @@ export function PricingModal({
           {/* Price Summary */}
           {priceStats && (
             <PriceRangeBar summary={priceStats} />
-          )}
-          {priceStats && (
-            <div className="mt-2 hidden grid-cols-4 gap-2 md:grid">
-              <div className="text-center px-1 py-1.5 md:px-3 md:py-2 bg-accent rounded">
-                <div className="text-sm font-bold tabular-nums md:text-lg text-flag">
-                  {formatUsd(priceStats.minPrice)}
-                </div>
-                <div className="text-[0.65rem] md:text-xs text-flag font-medium">
-                  Lowest
-                </div>
-              </div>
-              <div className="text-center px-1 py-1.5 md:px-3 md:py-2 bg-accent rounded">
-                <div className="text-sm font-bold tabular-nums md:text-lg text-flag">
-                  {formatUsd(priceStats.maxPrice)}
-                </div>
-                <div className="text-[0.65rem] md:text-xs text-flag font-medium">
-                  Highest
-                </div>
-              </div>
-              <div className="text-center px-1 py-1.5 md:px-3 md:py-2 bg-purple-50 dark:bg-purple-900/20 rounded">
-                <div className="text-sm font-bold tabular-nums md:text-lg text-purple-600 dark:text-purple-400">
-                  {formatUsd(priceStats.averagePrice)}
-                </div>
-                <div className="text-[0.65rem] md:text-xs text-purple-700 dark:text-purple-300 font-medium">
-                  Average
-                </div>
-              </div>
-              <div className="text-center px-1 py-1.5 md:px-3 md:py-2 bg-muted rounded">
-                <div className="text-sm font-bold tabular-nums md:text-lg text-muted-foreground">
-                  {priceStats.listingCount}
-                </div>
-                <div className="text-[0.65rem] md:text-xs text-muted-foreground font-medium">
-                  Listings
-                </div>
-              </div>
-            </div>
           )}
 
           {/* Filters */}
