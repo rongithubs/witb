@@ -66,7 +66,7 @@ export function CollapsibleClubGroups({ items, renderItem, className = "" }: Col
               }`}
             >
               <div className="min-h-0 overflow-hidden">
-                <ul className="pb-2">{group.items.map((item, index) => renderItem(item, index))}</ul>
+                <ul className="divide-y divide-border pb-2">{group.items.map((item, index) => renderItem(item, index))}</ul>
               </div>
             </div>
           </section>

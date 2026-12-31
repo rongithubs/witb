@@ -53,4 +53,11 @@ describe('CollapsibleClubGroups', () => {
 
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-expanded'))).toEqual(['true', 'false']);
   });
+
+  test('draws a faint line between the clubs inside a group, so each club reads as its own row', () => {
+    const { container } = renderBag();
+    const woods = Array.from(container.querySelectorAll('ul')).find((list) => list.textContent === 'Qi10Qi35');
+
+    expect(woods?.className.split(/\s+/)).toEqual(expect.arrayContaining(['divide-y', 'divide-border']));
+  });
 });
