@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { bagValueNote, finishLabel, formatToPar, PlayerPageView } from '../PlayerPage';
+import { bagValueNote, finishLabel, formatToPar, PlayerPageView, splitPlayerName } from '../PlayerPage';
 import type { BagValueResponse, Player, PlayerResult } from '@/types/schemas';
 
 vi.mock('@/components/pricing/PriceButton', () => ({ PriceButton: () => null }));
@@ -73,6 +73,19 @@ describe('finishLabel', () => {
     ['MC', 'Missed cut'],
   ])('shows position %s as %s', (input, expected) => {
     expect(finishLabel(input)).toBe(expected);
+  });
+});
+
+describe('splitPlayerName', () => {
+  test.each([
+    ['Scottie Scheffler', { first: 'Scottie', last: 'Scheffler' }],
+    ['Min Woo Lee', { first: 'Min Woo', last: 'Lee' }],
+    ['J.J. Spaun', { first: 'J.J.', last: 'Spaun' }],
+    ['Davis Love III', { first: 'Davis', last: 'Love III' }],
+    ['Nicolai Højgaard', { first: 'Nicolai', last: 'Højgaard' }],
+    ['Madonna', { first: '', last: 'Madonna' }],
+  ])('splits %s into a first line and a surname', (name, expected) => {
+    expect(splitPlayerName(name)).toEqual(expected);
   });
 });
 
