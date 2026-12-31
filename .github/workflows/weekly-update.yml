@@ -6,15 +6,17 @@ name: Weekly leaderboard & bag update
 
 on:
   schedule:
-    # Mondays at 14:00 UTC (~06:00 America/Los_Angeles, matching the old
-    # in-process scheduler). GitHub cron is UTC-only and may start late
-    # under load; that is fine for a weekly job.
-    - cron: "0 14 * * 1"
+    # Mondays at 14:17 UTC (6:17 AM Pacific in winter, 7:17 AM in summer).
+    # GitHub cron is UTC-only. Jobs set for the top of the hour are the ones
+    # GitHub delays or drops under load, so this runs at :17 instead.
+    - cron: "17 14 * * 1"
   workflow_dispatch: {}
 
 # Never let two runs update the database at the same time.
+# The old group name "weekly-update" is held by two Dec 22, 2026 runs that
+# GitHub left stuck in "queued" and won't cancel, so this uses a new name.
 concurrency:
-  group: weekly-update
+  group: weekly-update-v2
   cancel-in-progress: false
 
 jobs:
