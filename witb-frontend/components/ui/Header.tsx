@@ -22,6 +22,7 @@ const NAV_LINKS = [
 export default function Header({ onSearch }: HeaderProps) {
   const [query, setQuery] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isPhoneSearchOpen, setIsPhoneSearchOpen] = useState(false);
   const { user } = useAuth();
   const pathname = usePathname();
 
@@ -35,7 +36,7 @@ export default function Header({ onSearch }: HeaderProps) {
     onSearch("");
   };
 
-  const searchField = (
+  const renderSearchField = (autoFocus = false) => (
     <div className="relative w-full">
       <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <input
@@ -44,6 +45,7 @@ export default function Header({ onSearch }: HeaderProps) {
         onChange={handleChange}
         placeholder="Player, brand or model"
         aria-label="Search players or equipment"
+        autoFocus={autoFocus}
         className="block w-full rounded-md border-0 bg-muted py-2 pl-8 pr-7 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus-visible:outline-none"
       />
       {query && (
@@ -58,14 +60,19 @@ export default function Header({ onSearch }: HeaderProps) {
     </div>
   );
 
+  const closePhoneSearch = () => {
+    setIsPhoneSearchOpen(false);
+    clearSearch();
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-[2px]">
       <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-6">
-          <div className="flex items-baseline gap-8">
+        <div className="relative flex h-14 items-center justify-between gap-3 md:h-16 md:gap-6">
+          <div className="flex min-w-0 items-baseline gap-3 md:gap-8">
             <Link href="/" className="flex items-baseline gap-2">
               <span
-                className="font-display text-2xl font-extrabold leading-none text-foreground"
+                className="font-display text-xl font-extrabold leading-none text-foreground max-[359px]:text-lg md:text-2xl"
                 style={{ fontStretch: "125%" }}
               >
                 WITB
@@ -75,7 +82,7 @@ export default function Header({ onSearch }: HeaderProps) {
               </span>
             </Link>
 
-            <nav className="hidden items-baseline gap-5 md:flex">
+            <nav className="flex items-baseline gap-2.5 md:gap-5">
               {NAV_LINKS.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -83,7 +90,7 @@ export default function Header({ onSearch }: HeaderProps) {
                     key={link.href}
                     href={link.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`text-sm font-medium underline-offset-[6px] transition-colors ${
+                    className={`text-[13px] font-medium underline-offset-[6px] transition-colors max-[359px]:text-xs md:text-sm ${
                       isActive
                         ? "text-foreground underline decoration-flag decoration-[1.5px]"
                         : "text-muted-foreground hover:text-foreground"
@@ -96,7 +103,7 @@ export default function Header({ onSearch }: HeaderProps) {
             </nav>
           </div>
 
-          <div className="hidden max-w-xs flex-1 md:block">{searchField}</div>
+          <div className="hidden max-w-xs flex-1 md:block">{renderSearchField()}</div>
 
           <div className="hidden shrink-0 items-center gap-2 md:flex">
             <LoginButton />
@@ -104,45 +111,39 @@ export default function Header({ onSearch }: HeaderProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1 md:hidden">
+            <button
+              type="button"
+              onClick={() => setIsPhoneSearchOpen(true)}
+              aria-label="Open search"
+              aria-expanded={isPhoneSearchOpen}
+              className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <ThemeToggle />
             {user ? (
-              <>
-                <ThemeToggle />
-                <AnimatedHamburger
-                  isOpen={isMobileMenuOpen}
-                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-                />
-              </>
+              <AnimatedHamburger
+                isOpen={isMobileMenuOpen}
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              />
             ) : (
-              <>
-                <LoginButton />
-                <ThemeToggle />
-              </>
+              <LoginButton compact />
             )}
           </div>
-        </div>
 
-        <div className="flex items-center gap-5 pb-3 md:hidden">
-          <nav className="flex shrink-0 items-baseline gap-4">
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`text-sm font-medium underline-offset-[5px] ${
-                    isActive
-                      ? "text-foreground underline decoration-flag decoration-[1.5px]"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-          {searchField}
+          {isPhoneSearchOpen && (
+            <div className="absolute inset-0 flex items-center gap-2 bg-background md:hidden">
+              {renderSearchField(true)}
+              <button
+                type="button"
+                onClick={closePhoneSearch}
+                className="shrink-0 px-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
 
         <MobileMenu
