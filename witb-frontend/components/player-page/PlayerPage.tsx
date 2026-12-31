@@ -6,6 +6,7 @@ import Header from "@/components/ui/Header";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Collapse } from "@/components/ui/Collapse";
 import { SeasonFinishGraph } from "@/components/player-page/SeasonFinishGraph";
+import { SlotNumber } from "@/components/player-page/SlotNumber";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { usePlayerPage } from "@/hooks/usePlayerPage";
@@ -140,7 +141,7 @@ function BagValueFigure({
     <span className="border-l-[3px] border-[#d2a64a] pl-3 text-right">
       <span className="block text-[11px] text-[#b9d2c5]">Bag value</span>
       <span className="block text-2xl font-black italic leading-none text-[#d2a64a] sm:text-3xl" style={CONDENSED}>
-        {isLoading ? "…" : priced ? formatUsd(value.total, { wholeDollars: true }) : "—"}
+        <SlotNumber text={priced ? formatUsd(value.total, { wholeDollars: true }) : "—"} isLoading={isLoading} />
       </span>
       {!isLoading && !priced && (
         <span className="block text-[11px] text-[#b9d2c5]">{failed ? "Unavailable" : "No listings"}</span>
