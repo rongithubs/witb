@@ -128,6 +128,23 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     cropped: true,
+  },  "matt fitzpatrick": {
+    player: "Matt Fitzpatrick",
+    file: "File:Matt Fitzpatrick Travelers-021 (cropped).jpg",
+    imageUrl: "/players/matt-fitzpatrick.jpg",
+    author: "Bryan Berlin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    cropped: true,
+  },
+  "jon rahm": {
+    player: "Jon Rahm",
+    file: "File:Jon Rahm Ryder Cup 2025-028 (cropped).jpg",
+    imageUrl: "/players/jon-rahm.jpg",
+    author: "Bryan Berlin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    cropped: true,
   },
 };
 
