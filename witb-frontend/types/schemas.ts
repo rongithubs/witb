@@ -188,3 +188,40 @@ export type BagChangesResponse = {
   changes: BagChangeItem[];
   total: number;
 };
+
+export type RoundScore = {
+  number: number;
+  strokes?: number | null;
+  front?: number | null;
+  back?: number | null;
+};
+
+export type PlayerResult = {
+  event_id: string;
+  event_name: string;
+  start_date?: string | null;
+  course?: string | null;
+  position: string;
+  to_par?: number | null;
+  total_strokes?: number | null;
+  rounds: RoundScore[];
+};
+
+export type PlayerResultsResponse = {
+  results: PlayerResult[];
+  tracking_since?: string | null;
+};
+
+export type BagValueItem = {
+  category: string;
+  brand: string;
+  model: string;
+  lowest_used_price?: number | null;
+};
+
+export type BagValueResponse = {
+  total: number;
+  priced_count: number;
+  item_count: number;
+  items: BagValueItem[];
+};

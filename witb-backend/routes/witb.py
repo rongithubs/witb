@@ -1,11 +1,13 @@
 """WITB routes following CLAUDE.md O-4 (thin route handlers)."""
 
 from datetime import datetime
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import schemas
+from custom_types import PlayerId
 from dependencies import get_db
 from services.witb_service import WitbService
 
@@ -31,11 +33,14 @@ async def get_bag_changes(
         None, description="Only return changes detected at or after this timestamp"
     ),
     limit: int = Query(50, ge=1, le=200, description="Max number of changes to return"),
+    player_id: UUID | None = Query(None, description="Only one player's changes"),
     db: AsyncSession = Depends(get_db),
 ):
     """Get the weekly bag-change feed (newest first)."""
     service = WitbService(db)
-    return await service.get_recent_changes(since=since, limit=limit)
+    return await service.get_recent_changes(
+        since=since, limit=limit, player_id=PlayerId(player_id) if player_id else None
+    )
 
 
 @router.get("/brands", response_model=schemas.BrandResponse)

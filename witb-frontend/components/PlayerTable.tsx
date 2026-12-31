@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type {
   Player,
   WITBItem,
@@ -428,8 +429,16 @@ export function PlayerTable({
                     <h3 className="font-display text-lg font-bold text-foreground">
                       Complete WITB - {player.name}
                     </h3>
-                    <span className="figures hidden text-xs text-muted-foreground md:inline">
-                      {player.witb_items.length} items
+                    <span className="flex shrink-0 items-baseline gap-4">
+                      <span className="figures hidden text-xs text-muted-foreground md:inline">
+                        {player.witb_items.length} items
+                      </span>
+                      <Link
+                        href={`/players/${player.id}`}
+                        className="text-sm font-semibold text-flag hover:underline"
+                      >
+                        Player page
+                      </Link>
                     </span>
                   </div>
 

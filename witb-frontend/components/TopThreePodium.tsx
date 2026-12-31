@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { usePlayersData } from "@/hooks/usePlayersData";
@@ -207,9 +208,14 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
               <p className="kicker">
                 {player.name}&apos;s bag · {player.witb_items.length} clubs
               </p>
-              <button type="button" onClick={onClose} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
-                Close
-              </button>
+              <span className="flex shrink-0 items-baseline gap-4">
+                <Link href={`/players/${player.id}`} className="text-sm font-semibold text-flag hover:underline">
+                  Player page
+                </Link>
+                <button type="button" onClick={onClose} className="text-sm font-semibold text-muted-foreground hover:text-foreground">
+                  Close
+                </button>
+              </span>
             </div>
 
             {player.witb_items.length === 0 ? (

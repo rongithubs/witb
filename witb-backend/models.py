@@ -80,6 +80,24 @@ class WITBChange(Base):
     player = relationship("Player", lazy="selectin")
 
 
+class PlayerResult(Base):
+    """One player's finish at one event, saved by the weekly ESPN pull."""
+
+    __tablename__ = "player_results"
+    __table_args__ = (UniqueConstraint("player_id", "event_id"),)
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    player_id = Column(UUID(as_uuid=True), ForeignKey("players.id"), nullable=False)
+    event_id = Column(String, nullable=False)
+    event_name = Column(String, nullable=False)
+    start_date = Column(Date, nullable=True)
+    course = Column(String, nullable=True)
+    position = Column(String, nullable=False)
+    to_par = Column(Integer, nullable=True)
+    total_strokes = Column(Integer, nullable=True)
+    rounds_json = Column(Text, nullable=False, default="[]")
+    saved_at = Column(DateTime, default=func.now())
+
+
 class SystemUpdate(Base):
     __tablename__ = "system_updates"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

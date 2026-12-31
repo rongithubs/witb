@@ -180,3 +180,23 @@ a:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+/* The player page name bar wipes in once, like a TV lower third */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.wipe-in {
+  animation: wipe-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe-in {
+    animation: none;
+  }
+}
