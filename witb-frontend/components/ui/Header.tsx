@@ -9,6 +9,7 @@ import { LoginButton } from "@/components/auth/LoginButton";
 import { MobileMenu } from "@/components/ui/MobileMenu";
 import { AnimatedHamburger } from "@/components/ui/AnimatedHamburger";
 import { useAuth } from "@/providers/auth-provider";
+import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
 type HeaderProps = {
   onSearch: (query: string) => void;
@@ -23,6 +24,8 @@ export default function Header({ onSearch }: HeaderProps) {
   const [query, setQuery] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPhoneSearchOpen, setIsPhoneSearchOpen] = useState(false);
+  const scrolledAway = useHideOnScroll();
+  const hideOnPhone = scrolledAway && !isPhoneSearchOpen && !isMobileMenuOpen;
   const { user } = useAuth();
   const pathname = usePathname();
 
@@ -66,7 +69,12 @@ export default function Header({ onSearch }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-[2px]">
+    <header
+      data-hidden-on-phone={hideOnPhone || undefined}
+      className={`sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-[2px] transition-transform duration-300 ease-out motion-reduce:transition-none md:translate-y-0 ${
+        hideOnPhone ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
         <div className="relative flex h-14 items-center justify-between gap-3 md:h-16 md:gap-6">
           <div className="flex min-w-0 items-baseline gap-3 md:gap-8">
