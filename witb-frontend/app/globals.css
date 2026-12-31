@@ -200,3 +200,13 @@ a:focus-visible {
     animation: none;
   }
 }
+
+/* The bag value's digits spin while eBay prices load */
+@keyframes slot-roll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10em);
+  }
+}
