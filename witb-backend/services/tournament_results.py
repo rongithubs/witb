@@ -32,6 +32,13 @@ class CompetitorResult:
 
 
 @dataclass(frozen=True)
+class SeasonEvent:
+    event_id: str
+    name: str
+    end_date: date
+
+
+@dataclass(frozen=True)
 class EventResults:
     event_id: str
     name: str
@@ -81,6 +88,33 @@ def latest_completed_event(scoreboard: dict[str, Any]) -> dict[str, Any] | None:
         if _status_name(event) in FINAL_STATUSES
     ]
     return finished[-1] if finished else None
+
+
+def finished_season_events(
+    scoreboard: dict[str, Any], year: int, today: date
+) -> list[SeasonEvent]:
+    """List the events on ESPN's season calendar that started in `year` and ended before today."""
+    leagues = scoreboard.get("leagues") or [{}]
+    events = []
+    for entry in leagues[0].get("calendar", []):
+        if not isinstance(entry, dict) or not entry.get("id"):
+            continue
+        start = _parse_date(entry.get("startDate"))
+        end = _parse_date(entry.get("endDate")) or start
+        if start is None or end is None or start.year != year or end >= today:
+            continue
+        events.append(SeasonEvent(str(entry["id"]), str(entry.get("label", "")), end))
+    return events
+
+
+def find_completed_event(
+    scoreboard: dict[str, Any], event_id: str
+) -> dict[str, Any] | None:
+    """Return the event with this id if the scoreboard shows its play as final."""
+    for event in scoreboard.get("events", []):
+        if str(event.get("id")) == event_id and _status_name(event) in FINAL_STATUSES:
+            return dict(event)
+    return None
 
 
 def parse_event_results(event: dict[str, Any]) -> EventResults:
