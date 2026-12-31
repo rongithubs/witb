@@ -36,9 +36,9 @@ const joinNames = (names: string[]): string =>
 
 export function bagValueNote(value: BagValueResponse): string {
   const missing = value.items
-    .filter((item) => item.lowest_used_price === null || item.lowest_used_price === undefined)
+    .filter((item) => item.used_price === null || item.used_price === undefined)
     .map((item) => `${item.brand} ${item.model}`.trim());
-  const base = `Adds the lowest used eBay price for each club right now. It covers ${value.priced_count} of ${value.item_count} clubs.`;
+  const base = `Adds a typical used eBay price for each club, the middle of what used ones sell for now. It covers ${value.priced_count} of ${value.item_count} clubs.`;
   if (missing.length === 0) return base;
   return `${base} ${joinNames(missing)} had no used listings, so ${missing.length === 1 ? "it is" : "they are"} left out.`;
 }

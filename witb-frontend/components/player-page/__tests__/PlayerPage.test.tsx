@@ -37,8 +37,8 @@ const VALUE: BagValueResponse = {
   priced_count: 1,
   item_count: 2,
   items: [
-    { category: 'Driver', brand: 'TaylorMade', model: 'Qi10', lowest_used_price: 189.5 },
-    { category: 'Putter', brand: 'TaylorMade', model: 'Spider Tour X', lowest_used_price: null },
+    { category: 'Driver', brand: 'TaylorMade', model: 'Qi10', used_price: 189.5 },
+    { category: 'Putter', brand: 'TaylorMade', model: 'Spider Tour X', used_price: null },
   ],
 };
 
@@ -79,7 +79,7 @@ describe('finishLabel', () => {
 describe('bagValueNote', () => {
   test('names the clubs that had no used listing', () => {
     expect(bagValueNote(VALUE)).toBe(
-      'Adds the lowest used eBay price for each club right now. It covers 1 of 2 clubs. TaylorMade Spider Tour X had no used listings, so it is left out.',
+      'Adds a typical used eBay price for each club, the middle of what used ones sell for now. It covers 1 of 2 clubs. TaylorMade Spider Tour X had no used listings, so it is left out.',
     );
   });
 });

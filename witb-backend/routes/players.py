@@ -61,7 +61,7 @@ async def get_player_results(
 
 @router.get("/{player_id}/bag-value", response_model=schemas.BagValueResponse)
 async def get_player_bag_value(player_id: str, db: AsyncSession = Depends(get_db)):
-    """Estimate a player's bag value from the lowest used eBay price per club."""
+    """Estimate a player's bag value from the typical used eBay price per club."""
     return await PlayerProfileService(db).get_bag_value(player_id)
 
 

@@ -99,12 +99,9 @@ function PodiumPlayer({
       />
 
       {brand && <BrandWatermark brand={brand} />}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        aria-label={`${isOpen ? "Close" : "Open"} ${player.name}'s bag`}
+      <Link
+        href={`/players/${player.id}`}
+        aria-label={`Open ${player.name}'s player page`}
         className="absolute inset-0 z-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag"
       />
       <div className="pointer-events-none relative flex flex-col items-center">
