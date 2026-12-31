@@ -97,7 +97,7 @@ function UserWITBItemCard({ item, onUpdate }: UserWITBItemCardProps) {
     <Card className="relative p-4 pr-16 transition-all duration-200 border-0 bg-card ring-1 ring-border">
       {/* Top-Right Action Menu */}
       <div className="absolute top-3 right-3 z-10">
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
