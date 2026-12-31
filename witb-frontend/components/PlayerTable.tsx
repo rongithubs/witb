@@ -16,6 +16,7 @@ import { PriceButton } from "@/components/pricing/PriceButton";
 import heartStyles from "@/components/ui/heartAnimations.module.css";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { Collapse } from "@/components/ui/Collapse";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { RankMovement } from "@/components/ui/RankMovement";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
@@ -424,8 +425,8 @@ export function PlayerTable({
               </div>
 
               {/* Bag sheet */}
-              {isOpen && (
-                <div className="tile mb-4 px-4 md:ml-[3rem] md:px-5">
+              <Collapse open={isOpen} className="px-px pb-4 pt-px md:ml-[3rem]">
+                <div className="tile px-4 md:px-5">
                   <div className="flex items-end justify-between gap-4 pb-1 pt-3">
                     <h3 className="font-display text-lg font-bold text-foreground">
                       Complete WITB - {player.name}
@@ -561,7 +562,7 @@ export function PlayerTable({
                     </>
                   )}
                 </div>
-              )}
+              </Collapse>
             </div>
           );
         })}
