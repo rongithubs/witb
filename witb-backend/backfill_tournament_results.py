@@ -17,11 +17,13 @@ import aiohttp
 
 import models
 from database import SessionLocal, engine
+from services.espn_course import fetch_course_name
 from services.player_profile_service import PlayerProfileService
 from services.tournament_results import (
     find_completed_event,
     finished_season_events,
     parse_event_results,
+    with_course,
 )
 
 SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard"
@@ -54,11 +56,18 @@ async def backfill(year: int, today: date) -> tuple[int, int, list[str]]:
                 skipped.append(season_event.name)
                 continue
             results = parse_event_results(event)
+            if results.course is None:
+                course = await fetch_course_name(session, results.event_id)
+                results = with_course(results, course)
             async with SessionLocal() as db:
                 rows = await PlayerProfileService(db).save_event(results)
             saved_events += 1
             saved_rows += rows
-            print(f"{results.name}: saved {rows} finishes", flush=True)
+            print(
+                f"{results.name}: saved {rows} finishes"
+                f" ({results.course or 'course not found'})",
+                flush=True,
+            )
     return saved_events, saved_rows, skipped
 
 
