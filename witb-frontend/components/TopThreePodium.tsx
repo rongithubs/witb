@@ -107,7 +107,7 @@ function PodiumPlayer({
         className="absolute inset-0 z-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag"
       />
       <div className="pointer-events-none relative flex flex-col items-center">
-        <span className="rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-transparent transition-shadow group-hover/player:ring-flag/60 group-focus-within/player:ring-flag/60 [&_[role=tooltip]]:pointer-events-auto [&_button]:pointer-events-auto">
+        <span className="flex rounded-full ring-2 ring-transparent ring-offset-4 ring-offset-transparent transition-shadow group-hover/player:ring-flag/60 group-focus-within/player:ring-flag/60 [&_[role=tooltip]]:pointer-events-auto [&_button]:pointer-events-auto">
           <PlayerPhoto name={player.name} size={isFirst ? "podiumLead" : "podium"} />
         </span>
         <p
