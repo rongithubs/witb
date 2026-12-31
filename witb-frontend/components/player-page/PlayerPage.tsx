@@ -397,7 +397,7 @@ export function PlayerPageView({
     <>
       <NameBar
         player={player}
-        aside={<SeasonFinishGraph results={results} compact className="hidden lg:block" />}
+        aside={<SeasonFinishGraph results={results} blended className="hidden lg:-mr-8 lg:block" />}
       />
       <BagDropdown
         player={player}
