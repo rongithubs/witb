@@ -73,7 +73,7 @@ describe('averagePosition', () => {
 });
 
 describe('PricingModal price range bar', () => {
-  test('shows lowest, average and highest in whole dollars with the listing count', () => {
+  test('shows one range bar on every screen size, with no separate price tiles', () => {
     const listing = (id: string, price: number) => ({
       product_id: id,
       title: `Listing ${id}`,
@@ -84,6 +84,9 @@ describe('PricingModal price range bar', () => {
     const response = { products: [listing('1', 100), listing('2', 200), listing('3', 300)] } as unknown as EBaySearchResponse;
     render(<PricingModal isOpen onClose={() => {}} witbItem={CLUB} initialSearchResponse={response} />);
 
-    expect(screen.getByTestId('price-range-bar').textContent).toBe('Lowest3 listingsHighest$100avg $200$300');
+    expect([
+      screen.getByTestId('price-range-bar').textContent,
+      screen.queryByText('Average'),
+    ]).toEqual(['Lowest3 listingsHighest$100avg $200$300', null]);
   });
 });
