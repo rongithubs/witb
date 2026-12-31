@@ -71,7 +71,7 @@ export function splitPlayerName(name: string): { first: string; last: string } {
 function NameBar({ player, aside }: { player: Player; aside?: ReactNode }) {
   const { first, last } = splitPlayerName(player.name);
   return (
-    <section className="overflow-hidden rounded-t-xl bg-[#0e3b2c] px-4 pb-4 pt-5 text-white sm:px-8 sm:pb-6 sm:pt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:gap-8">
+    <section className="overflow-hidden rounded-t-xl bg-[#0e3b2c] px-4 pb-4 pt-5 text-white sm:px-8 sm:pb-6 sm:pt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:items-center lg:gap-12">
       <div className="min-w-0">
         <div className="flex items-end gap-4 sm:gap-6">
           <span className="shrink-0 rounded-full ring-2 ring-[#d2a64a] ring-offset-2 ring-offset-[#0e3b2c]">
@@ -398,7 +398,7 @@ export function PlayerPageView({
     <>
       <NameBar
         player={player}
-        aside={<SeasonFinishGraph results={results} blended className="hidden lg:-mr-8 lg:block" />}
+        aside={<SeasonFinishGraph results={results} blended className="hidden lg:block" />}
       />
       <BagDropdown
         player={player}

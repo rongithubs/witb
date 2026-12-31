@@ -235,7 +235,7 @@ export function SeasonFinishGraph({
   if (blended) {
     return (
       <section className={`text-white ${className}`}>
-        <div className="flex items-baseline justify-end gap-4">
+        <div className="flex flex-wrap items-baseline justify-end gap-x-4 gap-y-1">
           <h2 className="text-lg font-black italic leading-none text-[#b9d2c5]" style={CONDENSED}>
             {year} season
           </h2>
@@ -245,22 +245,23 @@ export function SeasonFinishGraph({
           points={points}
           selected={selected}
           onSelect={setSelected}
-          width={460}
-          height={150}
+          width={380}
+          height={140}
           className="mt-1.5 w-full overflow-visible"
           blended
         />
-        <p aria-live="polite" className="mt-1 flex min-w-0 items-baseline justify-end gap-2.5">
+        <div aria-live="polite" className="mt-2 flex min-w-0 items-center justify-end gap-3 text-right">
+          <span className="min-w-0">
+            <span className="block truncate text-[13px] font-semibold">{current.result.event_name}</span>
+            <span className="block truncate text-xs text-[#b9d2c5]">{where}</span>
+          </span>
           <span className="text-[28px] font-black italic leading-none text-[#d2a64a]" style={CONDENSED}>
             {finish}
-          </span>
-          <span className="min-w-0 truncate text-[13px] font-semibold">
-            {current.result.event_name} <span className="font-normal text-[#b9d2c5]">{where}</span>
           </span>
           <span className="text-lg font-black italic" style={CONDENSED}>
             {toPar(current.result.to_par)}
           </span>
-        </p>
+        </div>
       </section>
     );
   }
