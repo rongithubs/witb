@@ -2,7 +2,11 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from schema_upgrades import ensure_previous_ranking_column
+from schema_upgrades import (
+    enable_row_level_security,
+    ensure_previous_ranking_column,
+    row_level_security_statements,
+)
 
 pytestmark = pytest.mark.asyncio
 
@@ -52,3 +56,17 @@ class TestEnsurePreviousRankingColumn:
             )
 
         assert (added_again, kept) == (False, 9)
+
+
+class TestRowLevelSecurityStatements:
+    def test_turns_on_row_level_security_for_every_table_in_name_order(self):
+        assert row_level_security_statements(["witb_items", "players"]) == [
+            'ALTER TABLE public."players" ENABLE ROW LEVEL SECURITY',
+            'ALTER TABLE public."witb_items" ENABLE ROW LEVEL SECURITY',
+        ]
+
+
+class TestEnableRowLevelSecurity:
+    async def test_does_nothing_on_sqlite(self, old_players_table):
+        async with old_players_table.begin() as conn:
+            assert await enable_row_level_security(conn) == []
