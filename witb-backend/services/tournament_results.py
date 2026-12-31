@@ -12,6 +12,7 @@ from typing import Any
 
 FINAL_STATUSES = frozenset({"STATUS_FINAL", "Final"})
 MISSED_CUT = "MC"
+PLAYOFF_SHARE = 0.2
 
 
 @dataclass(frozen=True)
@@ -122,11 +123,11 @@ def parse_event_results(event: dict[str, Any]) -> EventResults:
     competition = (event.get("competitions") or [{}])[0]
     raw = [c for c in competition.get("competitors", []) if _athlete_name(c)]
     rounds_by_name = {_athlete_name(c): _parse_rounds(c) for c in raw}
-    most_rounds = max((len(r) for r in rounds_by_name.values()), default=0)
+    full_rounds = _full_event_rounds([len(r) for r in rounds_by_name.values()])
 
     def made_cut(competitor: dict[str, Any]) -> bool:
         played = len(rounds_by_name[_athlete_name(competitor)])
-        return most_rounds == 0 or played == most_rounds
+        return full_rounds == 0 or played >= full_rounds
 
     finishers = [parse_to_par(c.get("score")) for c in raw if made_cut(c)]
     competitors = []
@@ -173,6 +174,23 @@ def _athlete_name(competitor: dict[str, Any]) -> str:
     return str(athlete.get("displayName") or athlete.get("fullName") or "").strip()
 
 
+def _full_event_rounds(rounds_played: list[int]) -> int:
+    """How many rounds the weekend field played, ignoring a playoff.
+
+    A playoff gives the few players in it an extra round entry. Counting that as
+    the full event would mark everyone else as a missed cut, so the full count
+    is the most rounds that more than a fifth of the field reached.
+    """
+    field = len(rounds_played)
+    for count in sorted(set(rounds_played), reverse=True):
+        if (
+            sum(1 for played in rounds_played if played >= count)
+            > field * PLAYOFF_SHARE
+        ):
+            return count
+    return 0
+
+
 def _parse_rounds(competitor: dict[str, Any]) -> list[RoundScore]:
     rounds: list[RoundScore] = []
     for entry in competitor.get("linescores") or []:
@@ -217,6 +235,40 @@ def _course_name(event: dict[str, Any], competition: dict[str, Any]) -> str | No
     venue = competition.get("venue") or event.get("venue") or {}
     name = venue.get("fullName") or venue.get("name")
     return str(name) if name else None
+
+
+def course_from_event_detail(detail: dict[str, Any]) -> str | None:
+    """Course name from ESPN's event detail, when it lists the course inline."""
+    for key in ("courses", "venues"):
+        entries = detail.get(key) or []
+        if entries and isinstance(entries[0], dict):
+            name = entries[0].get("name") or entries[0].get("fullName")
+            if name:
+                return str(name)
+    venue = detail.get("venue") or {}
+    name = venue.get("fullName") or venue.get("name")
+    return str(name) if name else None
+
+
+def course_links(detail: dict[str, Any]) -> list[str]:
+    """Links ESPN gives to its course or venue records instead of the names themselves."""
+    links = []
+    for key in ("courses", "venues"):
+        for entry in detail.get(key) or []:
+            if isinstance(entry, dict) and str(entry.get("$ref", "")).startswith(
+                "http"
+            ):
+                links.append(str(entry["$ref"]))
+    return links
+
+
+def with_course(results: EventResults, course: str | None) -> EventResults:
+    """The same results with the course filled in when the scoreboard left it out."""
+    if results.course or not course:
+        return results
+    return EventResults(
+        results.event_id, results.name, results.start_date, course, results.competitors
+    )
 
 
 def _parse_date(raw: Any) -> date | None:

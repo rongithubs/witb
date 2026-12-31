@@ -12,8 +12,13 @@ import aiohttp
 
 import models
 from database import SessionLocal, engine
+from services.espn_course import fetch_course_name
 from services.player_profile_service import PlayerProfileService
-from services.tournament_results import latest_completed_event, parse_event_results
+from services.tournament_results import (
+    latest_completed_event,
+    parse_event_results,
+    with_course,
+)
 
 SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard"
 
@@ -37,6 +42,11 @@ async def main() -> int:
         return 0
 
     results = parse_event_results(event)
+    if results.course is None:
+        timeout = aiohttp.ClientTimeout(total=30)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            course = await fetch_course_name(session, results.event_id)
+        results = with_course(results, course)
     async with SessionLocal() as db:
         saved = await PlayerProfileService(db).save_event(results)
     print(

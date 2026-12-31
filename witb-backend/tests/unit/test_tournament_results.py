@@ -9,6 +9,8 @@ from services.tournament_results import (
     EventResults,
     RoundScore,
     SeasonEvent,
+    course_from_event_detail,
+    course_links,
     find_completed_event,
     finished_season_events,
     latest_completed_event,
@@ -16,6 +18,7 @@ from services.tournament_results import (
     normalize_player_name,
     parse_event_results,
     parse_to_par,
+    with_course,
 )
 
 FRONT_HOLES = [4, 3, 4, 5, 4, 3, 4, 4, 3]
@@ -226,6 +229,47 @@ class TestParseEventResults:
             ("D", "MC", None),
         ]
 
+    def test_a_playoff_round_does_not_turn_the_rest_of_the_field_into_missed_cuts(
+        self,
+    ):
+        four_rounds = [round_score(n, 68.0, with_holes=False) for n in range(1, 5)]
+        playoff = four_rounds + [round_score(5, 4.0, with_holes=False)]
+        weekend = [
+            {
+                "athlete": {"displayName": f"P{n}"},
+                "score": str(-19 + n),
+                "linescores": four_rounds,
+            }
+            for n in range(10)
+        ]
+        field = [
+            {
+                "athlete": {"displayName": "Winner"},
+                "score": "-21",
+                "linescores": playoff,
+            },
+            {
+                "athlete": {"displayName": "Runner-up"},
+                "score": "-21",
+                "linescores": playoff,
+            },
+            *weekend,
+            {
+                "athlete": {"displayName": "Cut"},
+                "score": "+2",
+                "linescores": four_rounds[:2],
+            },
+        ]
+
+        results = parse_event_results(event(competitors=field))
+
+        assert [(c.name, c.position) for c in results.competitors] == [
+            ("Winner", "T1"),
+            ("Runner-up", "T1"),
+            *[(f"P{n}", str(n + 3)) for n in range(10)],
+            ("Cut", "MC"),
+        ]
+
     def test_uses_espn_position_when_given_and_venue_when_no_course_list(self):
         scoreboard = event(
             competitors=[
@@ -274,3 +318,43 @@ class TestMatchCompetitors:
         players = [("id-aberg", "Ludvig Aberg"), ("id-scheffler", "Scottie Scheffler")]
 
         assert match_competitors([aberg, stranger], players) == [("id-aberg", aberg)]
+
+
+class TestCourseFromEventDetail:
+    @pytest.mark.parametrize(
+        ("detail", "expected"),
+        [
+            ({"courses": [{"name": "TPC Sawgrass"}]}, "TPC Sawgrass"),
+            ({"venues": [{"fullName": "Augusta National"}]}, "Augusta National"),
+            (
+                {"venue": {"fullName": "Pebble Beach Golf Links"}},
+                "Pebble Beach Golf Links",
+            ),
+            (
+                {
+                    "name": "THE PLAYERS Championship",
+                    "courses": [{"$ref": "https://x/1"}],
+                },
+                None,
+            ),
+        ],
+    )
+    def test_reads_an_inline_course_but_never_the_event_name(self, detail, expected):
+        assert course_from_event_detail(detail) == expected
+
+
+class TestCourseLinks:
+    def test_lists_course_record_links_and_skips_other_entries(self):
+        detail = {"courses": [{"$ref": "https://espn/courses/1"}, {"name": "x"}, "y"]}
+        assert course_links(detail) == ["https://espn/courses/1"]
+
+
+class TestWithCourse:
+    def test_fills_a_missing_course_and_keeps_one_already_there(self):
+        empty = EventResults("1", "Open", None, None, [])
+        named = EventResults("1", "Open", None, "Old Course", [])
+        assert (
+            with_course(empty, "Royal Birkdale").course,
+            with_course(named, "Royal Birkdale").course,
+            with_course(empty, None).course,
+        ) == ("Royal Birkdale", "Old Course", None)
