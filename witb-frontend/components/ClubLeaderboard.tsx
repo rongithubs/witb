@@ -107,7 +107,7 @@ export function ClubLeaderboard() {
             onCategoryChange={setSelectedCategory}
             availableCategories={availableCategories}
           >
-            <ul className="tile divide-y divide-border px-4">
+            <ul className="divide-y divide-border">
               {displayItems.map((item, index) => (
                 <LeaderboardCard
                   key={`${item.brand}-${item.model}-${index}`}

@@ -24,8 +24,8 @@ export function LeaderboardTabs({
   };
 
   return (
-    <div className="w-full">
-      <div className="flex items-center justify-between gap-3 py-2">
+    <div className="tile w-full px-4">
+      <div className="flex items-center justify-between gap-3 border-b border-border py-2">
         <label className="shrink-0 text-xs text-muted-foreground">
           Filter by Category
         </label>
