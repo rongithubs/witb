@@ -43,7 +43,9 @@ export function CollapsibleClubGroups({ items, renderItem, className = "" }: Col
               onClick={() => toggle(group.title)}
               aria-expanded={isOpen}
               aria-controls={panelId}
-              className="flex min-h-12 w-full items-center gap-3 py-2 text-left"
+              className={`flex min-h-12 w-full items-center gap-3 border-b py-2 text-left transition-colors duration-200 motion-reduce:transition-none ${
+                isOpen ? "border-flag/40" : "border-transparent"
+              }`}
             >
               <span className="font-display text-base font-bold text-foreground" style={{ fontStretch: "110%" }}>
                 {group.title}
