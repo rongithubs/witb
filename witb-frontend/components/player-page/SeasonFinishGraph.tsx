@@ -121,7 +121,16 @@ function Chart({ points, selected, onSelect, width, height, className }: ChartPr
 }
 
 /** A line of a player's finishes this season, 1st at the top, wins in gold. Tap a point for the event. */
-export function SeasonFinishGraph({ results }: { results: PlayerResult[] }) {
+export function SeasonFinishGraph({
+  results,
+  compact = false,
+  className = "",
+}: {
+  results: PlayerResult[];
+  /** A smaller single chart for the laptop header, beside the player's name */
+  compact?: boolean;
+  className?: string;
+}) {
   const points = seasonPoints(results);
   const [selected, setSelected] = useState(points.length - 1);
   if (points.length < 2) return null;
@@ -132,8 +141,8 @@ export function SeasonFinishGraph({ results }: { results: PlayerResult[] }) {
   const year = current.result.start_date!.slice(0, 4);
 
   return (
-    <section className="dark rounded-xl bg-[#15503c] p-4 text-white sm:p-6">
-      <h2 className="text-2xl font-black italic leading-none sm:text-3xl" style={CONDENSED}>
+    <section className={`dark rounded-xl bg-[#15503c] p-4 text-white ${compact ? "" : "sm:p-6"} ${className}`}>
+      <h2 className={`font-black italic leading-none ${compact ? "text-xl" : "text-2xl sm:text-3xl"}`} style={CONDENSED}>
         {year} season
       </h2>
       <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-[#b9d2c5]">
@@ -147,8 +156,14 @@ export function SeasonFinishGraph({ results }: { results: PlayerResult[] }) {
           <b className="text-sm text-white">{topTens}</b> top 10s
         </span>
       </p>
-      <Chart points={points} selected={selected} onSelect={setSelected} width={350} height={180} className="mt-2 w-full md:hidden" />
-      <Chart points={points} selected={selected} onSelect={setSelected} width={900} height={230} className="mt-3 hidden w-full md:block" />
+      {compact ? (
+        <Chart points={points} selected={selected} onSelect={setSelected} width={440} height={170} className="mt-2 w-full" />
+      ) : (
+        <>
+          <Chart points={points} selected={selected} onSelect={setSelected} width={350} height={180} className="mt-2 w-full md:hidden" />
+          <Chart points={points} selected={selected} onSelect={setSelected} width={900} height={230} className="mt-3 hidden w-full md:block" />
+        </>
+      )}
       <div
         aria-live="polite"
         className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg bg-[#0e3b2c] px-3 py-2"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import Header from "@/components/ui/Header";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
@@ -67,38 +67,41 @@ export function splitPlayerName(name: string): { first: string; last: string } {
   };
 }
 
-function NameBar({ player }: { player: Player }) {
+function NameBar({ player, aside }: { player: Player; aside?: ReactNode }) {
   const { first, last } = splitPlayerName(player.name);
   return (
-    <section className="overflow-hidden rounded-t-xl bg-[#0e3b2c] px-4 pb-4 pt-5 text-white sm:px-8 sm:pb-6 sm:pt-8">
-      <div className="flex items-end gap-4 sm:gap-6">
-        <span className="shrink-0 rounded-full ring-2 ring-[#d2a64a] ring-offset-2 ring-offset-[#0e3b2c]">
-          <PlayerPhoto name={player.name} size="podiumLead" />
-        </span>
-        <h1 className="wipe-in min-w-0 pb-1">
-          {first && (
-            <span className="block text-[15px] font-medium leading-none text-[#b9d2c5] sm:text-[22px]">{first}</span>
-          )}
-          <span
-            className="mt-1 block break-words text-[40px] font-black leading-[0.9] tracking-[-0.01em] sm:text-6xl md:text-7xl"
-            style={CONDENSED}
-          >
-            {last}
+    <section className="overflow-hidden rounded-t-xl bg-[#0e3b2c] px-4 pb-4 pt-5 text-white sm:px-8 sm:pb-6 sm:pt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-center lg:gap-8">
+      <div className="min-w-0">
+        <div className="flex items-end gap-4 sm:gap-6">
+          <span className="shrink-0 rounded-full ring-2 ring-[#d2a64a] ring-offset-2 ring-offset-[#0e3b2c]">
+            <PlayerPhoto name={player.name} size="podiumLead" />
           </span>
-        </h1>
+          <h1 className="wipe-in min-w-0 pb-1">
+            {first && (
+              <span className="block text-[15px] font-medium leading-none text-[#b9d2c5] sm:text-[22px]">{first}</span>
+            )}
+            <span
+              className="mt-1 block break-words text-[40px] font-black leading-[0.9] tracking-[-0.01em] sm:text-6xl md:text-7xl"
+              style={CONDENSED}
+            >
+              {last}
+            </span>
+          </h1>
+        </div>
+        <hr className="mb-2.5 mt-4 h-[3px] border-0 bg-gradient-to-r from-[#d2a64a] to-transparent sm:mt-6" />
+        <p className="flex items-center gap-2 text-xs text-[#b9d2c5] sm:text-sm">
+          {player.ranking ? (
+            <span className="rounded bg-[#d2a64a] px-2 py-0.5 text-[13px] font-extrabold text-[#0e3b2c]">
+              No. {player.ranking}
+            </span>
+          ) : null}
+          <span>
+            {player.ranking ? "World rank" : "Outside the top 50"}
+            {player.country ? `, ${player.country}` : ""}
+          </span>
+        </p>
       </div>
-      <hr className="mb-2.5 mt-4 h-[3px] border-0 bg-gradient-to-r from-[#d2a64a] to-transparent sm:mt-6" />
-      <p className="flex items-center gap-2 text-xs text-[#b9d2c5] sm:text-sm">
-        {player.ranking ? (
-          <span className="rounded bg-[#d2a64a] px-2 py-0.5 text-[13px] font-extrabold text-[#0e3b2c]">
-            No. {player.ranking}
-          </span>
-        ) : null}
-        <span>
-          {player.ranking ? "World rank" : "Outside the top 50"}
-          {player.country ? `, ${player.country}` : ""}
-        </span>
-      </p>
+      {aside}
     </section>
   );
 }
@@ -392,14 +395,17 @@ export function PlayerPageView({
 }: PlayerPageViewProps) {
   return (
     <>
-      <NameBar player={player} />
+      <NameBar
+        player={player}
+        aside={<SeasonFinishGraph results={results} compact className="hidden lg:block" />}
+      />
       <BagDropdown
         player={player}
         bagValue={bagValue}
         isLoadingBagValue={isLoadingBagValue}
         bagValueFailed={bagValueFailed}
       />
-      <div className="mt-10">
+      <div className="mt-10 lg:hidden">
         <SeasonFinishGraph results={results} />
       </div>
       <div className="mt-10 grid gap-10 md:grid-cols-[1.2fr_1fr]">
