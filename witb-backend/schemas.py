@@ -141,16 +141,16 @@ class PlayerResultsResponse(BaseModel):
 
 
 class BagValueItem(BaseModel):
-    """One bag item and the lowest used eBay price found for it, if any."""
+    """One bag item and its typical used eBay price, if any listing fits."""
 
     category: str
     brand: str
     model: str
-    lowest_used_price: float | None = None
+    used_price: float | None = None
 
 
 class BagValueResponse(BaseModel):
-    """Estimated used value of a player's bag from current eBay listings."""
+    """Estimated used value of a player's bag from current eBay listings (median per club)."""
 
     total: float
     priced_count: int
