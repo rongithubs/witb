@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, test } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SeasonFinishGraph, seasonPoints } from '../SeasonFinishGraph';
+import { SeasonFinishGraph, seasonPoints, smoothPath } from '../SeasonFinishGraph';
 import type { PlayerResult } from '@/types/schemas';
 
 const start = (event_id: string, start_date: string, position: string, extra: Partial<PlayerResult> = {}): PlayerResult => ({
@@ -36,6 +36,20 @@ describe('seasonPoints', () => {
   });
 });
 
+describe('smoothPath', () => {
+  test('draws one curve that starts at the first point and ends on each later point in turn', () => {
+    const POINTS: [number, number][] = [[0, 10], [10, 0], [20, 10], [30, 5]];
+    const ends = smoothPath(POINTS)
+      .split(/(?=[MC])/)
+      .map((seg) => seg.slice(1).trim().split(/[\s,]+/).slice(-2).join(','));
+    expect(ends).toEqual(['0,10', '10,0', '20,10', '30,5']);
+  });
+
+  test('draws nothing for fewer than two points', () => {
+    expect(smoothPath([[4, 4]])).toBe('');
+  });
+});
+
 describe('SeasonFinishGraph', () => {
   test('sums up the season and shows the latest start until another point is tapped', async () => {
     const user = userEvent.setup();
@@ -57,5 +71,16 @@ describe('SeasonFinishGraph', () => {
   test('shows nothing until there are at least two starts to draw', () => {
     const { container } = render(<SeasonFinishGraph results={[SEASON[0]]} />);
     expect(container.innerHTML).toBe('');
+  });
+
+  test('the blended laptop version draws a curve with no box and still shows the picked start', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SeasonFinishGraph results={SEASON} blended />);
+    expect(container.querySelector('section')?.className).not.toMatch(/rounded|bg-/);
+    expect(container.querySelector('polyline')).toBeNull();
+    expect(screen.getByText('Albany, Dec 3')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Event c, finished T4' }));
+    expect(screen.getByText('Course c, Jul 16')).toBeTruthy();
   });
 });
