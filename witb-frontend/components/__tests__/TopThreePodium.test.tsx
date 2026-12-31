@@ -25,15 +25,24 @@ const bagOf = (name: string) =>
   document.getElementById(`podium-bag-${PLAYERS.find((p) => p.name === name)?.id}`) as HTMLElement;
 
 describe('TopThreePodium', () => {
-  test('clicking a player opens only their bag, and clicking again closes it', async () => {
+  test("the bag icon opens only that player's bag, and clicking again closes it", async () => {
     const user = userEvent.setup();
     render(<TopThreePodium />);
 
-    await user.click(screen.getByRole('button', { name: "Open Bravo Golfer's bag" }));
+    await user.click(screen.getByRole('button', { name: /^Open Bravo Golfer's bag/ }));
     expect(PLAYERS.map((p) => bagOf(p.name).getAttribute('aria-hidden'))).toEqual(['true', 'false', 'true']);
 
-    await user.click(screen.getByRole('button', { name: "Close Bravo Golfer's bag" }));
+    await user.click(screen.getByRole('button', { name: /^Close Bravo Golfer's bag/ }));
     expect(bagOf('Bravo Golfer').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  test("clicking a player's slot opens their player page", () => {
+    render(<TopThreePodium />);
+    const bravo = PLAYERS.find((p) => p.name === 'Bravo Golfer');
+
+    expect(
+      screen.getByRole('link', { name: "Open Bravo Golfer's player page" }).getAttribute('href'),
+    ).toBe(`/players/${bravo?.id}`);
   });
 
   test('the golf bag icon opens the same bag and names the club count', async () => {
@@ -51,7 +60,7 @@ describe('TopThreePodium', () => {
     const user = userEvent.setup();
     render(<TopThreePodium />);
 
-    await user.click(screen.getByRole('button', { name: "Open Charlie Golfer's bag" }));
+    await user.click(screen.getByRole('button', { name: /^Open Charlie Golfer's bag/ }));
 
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
     expect(scrollIntoView.mock.contexts[0]).toBe(bagOf('Charlie Golfer'));

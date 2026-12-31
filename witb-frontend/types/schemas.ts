@@ -216,7 +216,7 @@ export type BagValueItem = {
   category: string;
   brand: string;
   model: string;
-  lowest_used_price?: number | null;
+  used_price?: number | null;
 };
 
 export type BagValueResponse = {

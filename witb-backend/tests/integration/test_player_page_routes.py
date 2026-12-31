@@ -150,7 +150,9 @@ class TestBagValue:
             _self, request: schemas.EBaySearchRequest
         ) -> schemas.EBaySearchResponse:
             products = (
-                [listing(219.0), listing(189.5)] if request.model == "Qi10" else []
+                [listing(219.0), listing(189.5), listing(199.0)]
+                if request.model == "Qi10"
+                else []
             )
             return schemas.EBaySearchResponse(
                 products=products,
@@ -170,7 +172,7 @@ class TestBagValue:
             data["item_count"],
             [i["model"] for i in data["items"]],
         ) == (
-            189.5,
+            199.0,
             1,
             2,
             ["Qi10", "Spider Tour X"],

@@ -5,7 +5,9 @@ eBay once per club and keeps the answer for a few hours, since eBay's API terms
 let listing data run at most six hours behind the site.
 """
 
+import re
 import time
+from statistics import median
 from typing import TYPE_CHECKING
 
 import schemas
@@ -16,6 +18,13 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
 UNPRICED_CATEGORIES = frozenset({"ball", "grip"})
+ACCESSORY = re.compile(
+    r"head\s*cover|headcover|head only|shaft only|grip only|adapter|sleeve|wrench|"
+    r"weight kit|\bweights?\b|\bcover\b|\btool\b",
+    re.IGNORECASE,
+)
+IRON_SET = re.compile(r"\bset\b|\b[3-7]\s*-\s*(?:pw|p|w|aw|gw|[89])\b", re.IGNORECASE)
+FLOOR_SHARE_OF_MEDIAN = 0.4
 CACHE_SECONDS = 6 * 60 * 60
 _cache: dict[str, tuple[float, schemas.BagValueResponse]] = {}
 
@@ -24,19 +33,36 @@ def is_priced_category(category: str) -> bool:
     return normalize_category(category) not in UNPRICED_CATEGORIES
 
 
-def lowest_used_price(listings: list[schemas.EBayProduct]) -> float | None:
-    """Cheapest US-dollar listing whose condition is anything but new."""
-    prices = [
-        p.price_info.current_price
+def typical_used_price(
+    listings: list[schemas.EBayProduct], category: str
+) -> float | None:
+    """Middle price of real used listings for one club.
+
+    The cheapest listing is often a headcover, a bare head or a single iron, so
+    the price is the median of used US-dollar listings for the whole club: iron
+    sets when any are listed, and nothing far below the rest (usually damaged
+    or partial).
+    """
+    used = [
+        p
         for p in listings
         if p.price_info.currency == "USD"
         and not p.price_info.condition.strip().lower().startswith("new")
+        and not ACCESSORY.search(p.title)
     ]
-    return min(prices) if prices else None
+    if normalize_category(category).startswith("iron"):
+        sets = [p for p in used if IRON_SET.search(p.title)]
+        used = sets or used
+    prices = [p.price_info.current_price for p in used]
+    if not prices:
+        return None
+    middle = median(prices)
+    kept = [price for price in prices if price >= middle * FLOOR_SHARE_OF_MEDIAN]
+    return round(median(kept), 2)
 
 
 def summarize_bag_value(items: list[schemas.BagValueItem]) -> schemas.BagValueResponse:
-    prices = [i.lowest_used_price for i in items if i.lowest_used_price is not None]
+    prices = [i.used_price for i in items if i.used_price is not None]
     return schemas.BagValueResponse(
         total=round(sum(prices), 2),
         priced_count=len(prices),
@@ -68,12 +94,12 @@ async def get_bag_value(
                     limit=50,
                 )
             )
-            price = lowest_used_price(found.products)
+            price = typical_used_price(found.products, category)
         except Exception:
             price = None
         items.append(
             schemas.BagValueItem(
-                category=category, brand=brand, model=model, lowest_used_price=price
+                category=category, brand=brand, model=model, used_price=price
             )
         )
 

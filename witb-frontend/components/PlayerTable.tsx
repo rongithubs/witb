@@ -303,17 +303,15 @@ export function PlayerTable({
                   </span>
                   <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
-                <PlayerPhoto name={player.name} size="xs" />
-                <button
-                  type="button"
-                  onClick={() => toggleRowExpansion(player.id)}
-                  aria-expanded={isOpen}
-                  className="min-w-0 flex-1 text-left"
+                <Link
+                  href={`/players/${player.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-3"
                 >
+                  <PlayerPhoto name={player.name} size="xs" showCredit={false} />
                   <span className="block truncate font-semibold text-foreground">
                     {player.name}
                   </span>
-                </button>
+                </Link>
                 <span className="figures shrink-0 text-xs text-muted-foreground">
                   {getCompactDate(player)}
                 </span>
@@ -355,17 +353,20 @@ export function PlayerTable({
                   <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
 
-                <div className="flex min-w-0 items-center gap-3">
-                  <PlayerPhoto name={player.name} size="xs" />
+                <Link
+                  href={`/players/${player.id}`}
+                  className="group/name flex min-w-0 items-center gap-3"
+                >
+                  <PlayerPhoto name={player.name} size="xs" showCredit={false} />
                   <div className="min-w-0">
-                    <div className="truncate font-semibold leading-tight text-foreground">
+                    <div className="truncate font-semibold leading-tight text-foreground group-hover/name:underline">
                       {player.name}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
                       Mostly {getPrimaryBrand(player.witb_items)}
                     </div>
                   </div>
-                </div>
+                </Link>
 
                 <span className="figures text-xs uppercase text-muted-foreground">
                   {player.country.slice(0, 3)}

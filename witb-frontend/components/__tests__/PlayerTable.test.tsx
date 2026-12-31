@@ -129,6 +129,14 @@ describe('PlayerTable', async () => {
     });
   });
 
+  test("each player's name links to their player page on phone and laptop rows", () => {
+    render(<PlayerTable {...defaultProps} />);
+
+    expect(
+      screen.getAllByRole('link', { name: /Tiger Woods/ }).map((link) => link.getAttribute('href')),
+    ).toEqual(['/players/player-1', '/players/player-1']);
+  });
+
   describe('toggleFavorite function logic', () => {
     test('calls addFavorite when player is not favorited', async () => {
       const mockAddFavorite = vi.fn().mockResolvedValue(true);
