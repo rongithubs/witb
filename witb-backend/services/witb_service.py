@@ -9,6 +9,7 @@ import schemas
 from brand_urls import BRAND_URLS, get_brand_url
 from custom_types import PlayerId
 from repositories.witb_repository import WITBRepository
+from services.brand_share import compute_brand_share
 
 
 class WitbService:
@@ -49,6 +50,21 @@ class WitbService:
             categories=categories,
             total_categories=total_categories,
             total_unique_combinations=total_unique_combinations,
+        )
+
+    async def get_brand_share(
+        self, category_filter: str | None = None
+    ) -> schemas.BrandShareResponse:
+        """Tour-wide share of bag pieces by brand family."""
+        rows = await self.witb_repo.get_bag_brand_rows(category_filter=category_filter)
+        brands = [
+            schemas.BrandShareItem.model_validate(item)
+            for item in compute_brand_share(rows)
+        ]
+        return schemas.BrandShareResponse(
+            brands=brands,
+            total_pieces=sum(item.count for item in brands),
+            total_bags=len({player_id for player_id, _, _ in rows}),
         )
 
     async def get_recent_changes(

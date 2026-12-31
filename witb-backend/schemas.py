@@ -90,6 +90,22 @@ class LeaderboardResponse(BaseModel):
     total_unique_combinations: int
 
 
+class BrandShareItem(BaseModel):
+    brand: str
+    count: int
+    players: int
+    percentage: float
+    rank: int
+
+
+class BrandShareResponse(BaseModel):
+    """Share of every club, ball and putter in listed players' bags, by brand family."""
+
+    brands: list[BrandShareItem]
+    total_pieces: int
+    total_bags: int
+
+
 class BrandResponse(BaseModel):
     """Schema for brands list response."""
 
