@@ -266,7 +266,7 @@ export function PricingModal({
         {/* Content */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {[...Array(6)].map((_, i) => (
                 <PricingSkeleton key={i} />
               ))}
@@ -290,7 +290,7 @@ export function PricingModal({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-4 md:border-t-0 lg:grid-cols-3">
+            <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-6">
               {products.map((product) => (
                 <PriceCard key={product.product_id} product={product} />
               ))}

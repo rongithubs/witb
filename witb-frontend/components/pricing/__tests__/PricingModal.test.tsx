@@ -58,6 +58,36 @@ describe('PriceCard on phones', () => {
   });
 });
 
+describe('PriceCard on laptops', () => {
+  const SELLER_PERCENT = 99.6;
+  const listing = {
+    product_id: 'p2',
+    title: 'Qi10 driver head only',
+    price_info: { current_price: 189.5, currency: 'USD', condition: 'Good', shipping_cost: 0 },
+    seller_info: { username: 'golfseller', feedback_percentage: SELLER_PERCENT },
+    listing_url: '#',
+    listing_type: 'FixedPrice',
+    image_url: 'https://i.ebayimg.com/y.jpg',
+  } as EBayProduct;
+
+  test('shows a wide row with a larger photo, seller rating and price, not a card', () => {
+    render(<PriceCard product={listing} />);
+    const row = screen.getAllByRole('button')[1];
+
+    expect([
+      ['hidden', 'md:flex'].every((c) => row.classList.contains(c)),
+      row.querySelector('img')?.classList.contains('h-16'),
+      row.textContent,
+      screen.queryByText('View on eBay', { selector: 'button' }),
+    ]).toEqual([
+      true,
+      true,
+      `Qi10 driver head onlyGood · Free shipping · ★ ${SELLER_PERCENT}% seller$189.50eBayView on eBay`,
+      null,
+    ]);
+  });
+});
+
 describe('averagePosition', () => {
   const summary = (minPrice: number, maxPrice: number, averagePrice: number) =>
     ({ minPrice, maxPrice, averagePrice, listingCount: 3 }) as PriceSummary;
