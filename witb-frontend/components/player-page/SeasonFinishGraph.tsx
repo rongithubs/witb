@@ -19,7 +19,7 @@ export function seasonPoints(results: PlayerResult[]): SeasonPoint[] {
     .filter((r) => r.start_date!.startsWith(year!))
     .sort((a, b) => a.start_date!.localeCompare(b.start_date!))
     .map((result) => {
-      const place = Number.parseInt(result.position.replace(/^T/, ""), 10);
+      const place = Number.parseInt((result.position ?? "").replace(/^T/, ""), 10);
       return {
         result,
         place: Number.isFinite(place) && place > 0 ? place : null,
@@ -132,10 +132,11 @@ export function SeasonFinishGraph({
   className?: string;
 }) {
   const points = seasonPoints(results);
-  const [selected, setSelected] = useState(points.length - 1);
+  const [picked, setSelected] = useState<number | null>(null);
+  const selected = picked !== null && picked < points.length ? picked : points.length - 1;
   if (points.length < 2) return null;
 
-  const current = points[Math.min(selected, points.length - 1)];
+  const current = points[selected];
   const wins = points.filter((p) => p.won).length;
   const topTens = points.filter((p) => p.place !== null && p.place <= 10).length;
   const year = current.result.start_date!.slice(0, 4);
