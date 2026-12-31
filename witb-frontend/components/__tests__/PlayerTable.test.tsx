@@ -137,6 +137,18 @@ describe('PlayerTable', async () => {
     ).toEqual(['/players/player-1', '/players/player-1']);
   });
 
+  test('the bag sheet slides open on Show bag and stays hidden from screen readers until then', async () => {
+    const user = userEvent.setup();
+    render(<PlayerTable {...defaultProps} />);
+    const sheet = () =>
+      screen.getByRole('heading', { name: 'Complete WITB - Tiger Woods', hidden: true }).closest('[aria-hidden]');
+
+    const closed = sheet()?.getAttribute('aria-hidden');
+    await user.click(screen.getAllByRole('button', { name: 'Show bag' })[0]);
+
+    expect([closed, sheet()?.getAttribute('aria-hidden')]).toEqual(['true', 'false']);
+  });
+
   describe('toggleFavorite function logic', () => {
     test('calls addFavorite when player is not favorited', async () => {
       const mockAddFavorite = vi.fn().mockResolvedValue(true);

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Header from "@/components/ui/Header";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { Collapse } from "@/components/ui/Collapse";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { usePlayerPage } from "@/hooks/usePlayerPage";
@@ -171,7 +172,7 @@ function BagDropdown({
         />
       </button>
 
-      <div id={panelId} hidden={!isOpen} className="border-t border-white/10 px-4 pb-5 sm:px-6">
+      <Collapse open={isOpen} id={panelId} className="border-t border-white/10 px-4 pb-5 sm:px-6">
         {bagValue && bagValue.priced_count > 0 && (
           <p className="pt-3 text-xs text-[#b9d2c5]">{bagValueNote(bagValue)}</p>
         )}
@@ -197,7 +198,7 @@ function BagDropdown({
             </ul>
           </>
         )}
-      </div>
+      </Collapse>
     </section>
   );
 }
@@ -237,7 +238,7 @@ function ScoreRow({ result }: { result: PlayerResult }) {
           {formatToPar(result.to_par)}
         </span>
       </button>
-      <div id={panelId} hidden={!isOpen} className="bg-[#0e3b2c] px-4 py-3 text-white">
+      <Collapse open={isOpen} id={panelId} className="bg-[#0e3b2c] px-4 py-3 text-white">
         <p className="mb-2 text-sm font-semibold text-[#d2a64a]">{result.course ?? "Course not listed"}</p>
         {result.rounds.length === 0 ? (
           <p className="text-sm text-[#d9e6de]">ESPN didn&apos;t list round scores for this event.</p>
@@ -267,7 +268,7 @@ function ScoreRow({ result }: { result: PlayerResult }) {
             </tbody>
           </table>
         )}
-      </div>
+      </Collapse>
     </li>
   );
 }

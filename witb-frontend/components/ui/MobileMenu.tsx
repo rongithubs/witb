@@ -122,7 +122,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       {/* Menu Drawer - always render for animation */}
       <div
         ref={menuRef}
-        className={`fixed top-0 left-0 h-full w-80 bg-popover border-r border-border z-[70] transform transition-all duration-[400ms] md:hidden flex flex-col ${
+        className={`fixed top-0 left-0 h-full w-80 bg-popover border-r border-border z-[70] transform transition-all duration-[400ms] motion-reduce:transition-none md:hidden flex flex-col ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{
