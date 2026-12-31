@@ -54,37 +54,51 @@ const formatDay = (iso?: string | null): string =>
       })
     : "";
 
+const NAME_SUFFIXES = new Set(["jr", "jr.", "sr", "sr.", "ii", "iii", "iv"]);
+
+/** Splits a name into a small first line and a big last name, keeping suffixes like Jr. with the surname. */
+export function splitPlayerName(name: string): { first: string; last: string } {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return { first: "", last: words[0] ?? "" };
+  const lastWords = NAME_SUFFIXES.has(words.at(-1)!.toLowerCase()) && words.length > 2 ? 2 : 1;
+  return {
+    first: words.slice(0, -lastWords).join(" "),
+    last: words.slice(-lastWords).join(" "),
+  };
+}
+
 function NameBar({ player }: { player: Player }) {
+  const { first, last } = splitPlayerName(player.name);
   return (
-    <section className="overflow-hidden rounded-t-xl bg-[#0e3b2c] px-4 pt-5 sm:px-6">
-      <div className="flex items-end gap-3 sm:gap-4">
-        <span className="mb-4 shrink-0 rounded-full ring-2 ring-[#d2a64a] ring-offset-2 ring-offset-[#0e3b2c]">
-          <PlayerPhoto name={player.name} size="xl" />
+    <section className="overflow-hidden rounded-t-xl bg-[#0e3b2c] px-4 pb-4 pt-5 text-white sm:px-8 sm:pb-6 sm:pt-8">
+      <div className="flex items-end gap-4 sm:gap-6">
+        <span className="shrink-0 rounded-full ring-2 ring-[#d2a64a] ring-offset-2 ring-offset-[#0e3b2c]">
+          <PlayerPhoto name={player.name} size="podiumLead" />
         </span>
-        <div className="wipe-in mb-5 flex min-w-0 flex-1 items-stretch">
-          {player.ranking ? (
-            <span
-              aria-label={`World rank ${player.ranking}`}
-              className="grid w-12 shrink-0 place-items-center bg-[#d2a64a] text-3xl font-black italic text-[#0e3b2c] sm:w-16 sm:text-4xl"
-              style={CONDENSED}
-            >
-              {player.ranking}
-            </span>
-          ) : null}
-          <div className="min-w-0 flex-1 bg-white px-3 py-2 sm:px-4">
-            <h1
-              className="truncate text-2xl font-black italic leading-none text-[#0e3b2c] sm:text-4xl"
-              style={CONDENSED}
-            >
-              {player.name}
-            </h1>
-            <p className="mt-1 text-xs text-[#46594f] sm:text-sm">
-              {player.ranking ? "World rank" : "Outside the top 50"}
-              {player.country ? `, ${player.country}` : ""}
-            </p>
-          </div>
-        </div>
+        <h1 className="wipe-in min-w-0 pb-1">
+          {first && (
+            <span className="block text-[15px] font-medium leading-none text-[#b9d2c5] sm:text-[22px]">{first}</span>
+          )}
+          <span
+            className="mt-1 block break-words text-[40px] font-black leading-[0.9] tracking-[-0.01em] sm:text-6xl md:text-7xl"
+            style={CONDENSED}
+          >
+            {last}
+          </span>
+        </h1>
       </div>
+      <hr className="mb-2.5 mt-4 h-[3px] border-0 bg-gradient-to-r from-[#d2a64a] to-transparent sm:mt-6" />
+      <p className="flex items-center gap-2 text-xs text-[#b9d2c5] sm:text-sm">
+        {player.ranking ? (
+          <span className="rounded bg-[#d2a64a] px-2 py-0.5 text-[13px] font-extrabold text-[#0e3b2c]">
+            No. {player.ranking}
+          </span>
+        ) : null}
+        <span>
+          {player.ranking ? "World rank" : "Outside the top 50"}
+          {player.country ? `, ${player.country}` : ""}
+        </span>
+      </p>
     </section>
   );
 }
