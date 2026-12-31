@@ -26,7 +26,7 @@ function Reel({ digit, order }: { digit: number | null; order: number }) {
         : { transform: "translateY(0em)" };
 
   return (
-    <span className="inline-block h-[1em] w-[0.56em] overflow-hidden text-center">
+    <span className="inline-block h-[1em] w-[1ch] text-center" style={{ clipPath: "inset(0 -0.3em)" }}>
       <span data-reel className="block" style={style}>
         {STRIP.map((d, k) => (
           <span key={k} className="block h-[1em]">
