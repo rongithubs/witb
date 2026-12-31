@@ -52,7 +52,7 @@ async def get_player(player_ref: str, db: AsyncSession = Depends(get_db)):
 @router.get("/{player_id}/results", response_model=schemas.PlayerResultsResponse)
 async def get_player_results(
     player_id: str,
-    limit: int = Query(5, ge=1, le=20, description="How many recent events to return"),
+    limit: int = Query(5, ge=1, le=60, description="How many recent events to return"),
     db: AsyncSession = Depends(get_db),
 ):
     """Get a player's recent finishes, rounds and courses, newest first."""

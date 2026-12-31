@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import Header from "@/components/ui/Header";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { Collapse } from "@/components/ui/Collapse";
+import { SeasonFinishGraph } from "@/components/player-page/SeasonFinishGraph";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { usePlayerPage } from "@/hooks/usePlayerPage";
@@ -273,7 +274,13 @@ function ScoreRow({ result }: { result: PlayerResult }) {
   );
 }
 
+const SCORES_SHOWN = 5;
+
 function RecentScores({ results, trackingSince }: { results: PlayerResult[]; trackingSince: string | null }) {
+  const [showAll, setShowAll] = useState(false);
+  const listId = useId();
+  const first = results.slice(0, SCORES_SHOWN);
+  const rest = results.slice(SCORES_SHOWN);
   return (
     <section>
       <h2 className="text-3xl font-black italic text-foreground" style={CONDENSED}>
@@ -290,10 +297,30 @@ function RecentScores({ results, trackingSince }: { results: PlayerResult[]; tra
             {trackingSince ? ` Saving scores since ${formatDay(trackingSince)}.` : ""}
           </p>
           <ul className="space-y-1.5">
-            {results.map((result) => (
+            {first.map((result) => (
               <ScoreRow key={result.event_id} result={result} />
             ))}
           </ul>
+          {rest.length > 0 && (
+            <>
+              <Collapse open={showAll} id={listId}>
+                <ul className="space-y-1.5 pt-1.5">
+                  {rest.map((result) => (
+                    <ScoreRow key={result.event_id} result={result} />
+                  ))}
+                </ul>
+              </Collapse>
+              <button
+                type="button"
+                aria-expanded={showAll}
+                aria-controls={listId}
+                onClick={() => setShowAll((open) => !open)}
+                className="mt-3 min-h-11 text-sm font-semibold text-flag hover:underline"
+              >
+                {showAll ? "Show fewer" : `See all ${results.length} starts`}
+              </button>
+            </>
+          )}
         </>
       )}
     </section>
@@ -358,6 +385,9 @@ export function PlayerPageView({
         isLoadingBagValue={isLoadingBagValue}
         bagValueFailed={bagValueFailed}
       />
+      <div className="mt-10">
+        <SeasonFinishGraph results={results} />
+      </div>
       <div className="mt-10 grid gap-10 md:grid-cols-[1.2fr_1fr]">
         <RecentScores results={results} trackingSince={trackingSince} />
         <BagChanges changes={changes} />

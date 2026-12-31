@@ -1,0 +1,54 @@
+import React from 'react';
+import { describe, expect, test } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { SeasonFinishGraph, seasonPoints } from '../SeasonFinishGraph';
+import type { PlayerResult } from '@/types/schemas';
+
+const start = (event_id: string, start_date: string, position: string, extra: Partial<PlayerResult> = {}): PlayerResult => ({
+  event_id,
+  event_name: `Event ${event_id}`,
+  start_date,
+  course: `Course ${event_id}`,
+  position,
+  to_par: -10,
+  total_strokes: 270,
+  rounds: [],
+  ...extra,
+});
+
+const SEASON = [
+  start('d', '2026-12-03', '1', { event_name: 'Hero World Challenge', course: 'Albany', to_par: -22 }),
+  start('c', '2026-07-16', 'T4'),
+  start('b', '2026-04-09', 'MC'),
+  start('a', '2026-01-22', '1'),
+  start('z', '2025-11-20', 'T2'),
+];
+
+describe('seasonPoints', () => {
+  test("keeps the latest year's starts oldest first, reading ties and missed cuts", () => {
+    expect(seasonPoints(SEASON).map((p) => [p.result.event_id, p.place, p.won])).toEqual([
+      ['a', 1, true],
+      ['b', null, false],
+      ['c', 4, false],
+      ['d', 1, true],
+    ]);
+  });
+});
+
+describe('SeasonFinishGraph', () => {
+  test('sums up the season and shows the latest start until another point is tapped', async () => {
+    const user = userEvent.setup();
+    render(<SeasonFinishGraph results={SEASON} />);
+    expect(screen.getByText('2026 season')).toBeTruthy();
+    expect(screen.getByText('Albany, Dec 3')).toBeTruthy();
+
+    await user.click(screen.getAllByRole('button', { name: 'Event c, finished T4' })[0]);
+    expect(screen.getByText('Course c, Jul 16')).toBeTruthy();
+  });
+
+  test('shows nothing until there are at least two starts to draw', () => {
+    const { container } = render(<SeasonFinishGraph results={[SEASON[0]]} />);
+    expect(container.innerHTML).toBe('');
+  });
+});

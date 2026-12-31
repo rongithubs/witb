@@ -11,7 +11,7 @@ import type {
 export function usePlayerPage(playerRef: string) {
   const player = useSWR<Player>(`/players/${playerRef}`, fetcher);
   const id = player.data?.id;
-  const results = useSWR<PlayerResultsResponse>(id ? `/players/${id}/results?limit=5` : null, fetcher);
+  const results = useSWR<PlayerResultsResponse>(id ? `/players/${id}/results?limit=60` : null, fetcher);
   const changes = useSWR<BagChangesResponse>(id ? `/witb/changes?limit=20&player_id=${id}` : null, fetcher);
   const bagValue = useSWR<BagValueResponse>(id ? `/players/${id}/bag-value` : null, fetcher, {
     revalidateOnFocus: false,
