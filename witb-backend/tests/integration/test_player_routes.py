@@ -64,15 +64,31 @@ class TestPlayerRoutes:
         assert "exists" in data
         assert isinstance(data["exists"], bool)
 
-    async def test_get_player_invalid_id_returns_400(self, client: TestClient):
-        """Test that invalid player ID returns 400 status."""
-        # Act
-        response = client.get("/players/invalid-uuid")
+    async def test_get_player_by_unknown_name_returns_404(self, client: TestClient):
+        """A link that is neither an id nor a known player's name is not found."""
+        response = client.get("/players/nobody-by-this-name")
 
-        # Assert
-        assert response.status_code == 400
-        data = response.json()
-        assert "Invalid player ID format" in data["detail"]
+        assert response.status_code == 404
+
+    async def test_get_player_by_name_link_matches_get_by_id(
+        self, client: TestClient, db_session: AsyncSession
+    ):
+        """/players/ludvig-aberg returns the same player as their id link."""
+        created = client.post(
+            "/players/",
+            json={
+                "name": "Ludvig Åberg",
+                "country": "SWE",
+                "tour": "PGA Tour",
+                "age": 27,
+                "ranking": 5,
+            },
+        ).json()
+
+        response = client.get("/players/ludvig-aberg")
+        by_name = response.json()
+
+        assert (by_name["id"], by_name["slug"]) == (created["id"], "ludvig-aberg")
 
     async def test_get_nonexistent_player_returns_404(self, client: TestClient):
         """Test that nonexistent player returns 404 status."""

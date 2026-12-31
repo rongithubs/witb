@@ -42,11 +42,11 @@ async def search_player(name: str = Query(...), db: AsyncSession = Depends(get_d
     return {"exists": exists}
 
 
-@router.get("/{player_id}", response_model=schemas.Player)
-async def get_player(player_id: str, db: AsyncSession = Depends(get_db)):
-    """Get player by ID."""
+@router.get("/{player_ref}", response_model=schemas.Player)
+async def get_player(player_ref: str, db: AsyncSession = Depends(get_db)):
+    """Get a player by id or by name slug (e.g. scottie-scheffler)."""
     service = PlayerService(db)
-    return await service.get_player_by_id(player_id)
+    return await service.get_player(player_ref)
 
 
 @router.get("/{player_id}/results", response_model=schemas.PlayerResultsResponse)
