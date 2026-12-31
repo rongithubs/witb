@@ -60,4 +60,11 @@ describe('CollapsibleClubGroups', () => {
 
     expect(woods?.className.split(/\s+/)).toEqual(expect.arrayContaining(['divide-y', 'divide-border']));
   });
+
+  test('underlines the heading of an open club type, and not of a folded one', () => {
+    renderBag();
+    const underline = (name: RegExp) => screen.getByRole('button', { name }).className.includes('border-flag/40');
+
+    expect([underline(/Woods/), underline(/Irons/)]).toEqual([true, false]);
+  });
 });
