@@ -8,6 +8,9 @@ from services.tournament_results import (
     CompetitorResult,
     EventResults,
     RoundScore,
+    SeasonEvent,
+    find_completed_event,
+    finished_season_events,
     latest_completed_event,
     match_competitors,
     normalize_player_name,
@@ -84,6 +87,72 @@ class TestLatestCompletedEvent:
             latest_completed_event({"events": [event(status="STATUS_SCHEDULED")]})
             is None
         )
+
+
+class TestFinishedSeasonEvents:
+    TODAY = date(2026, 12, 31)
+
+    def calendar(self, *entries: dict) -> dict:
+        return {"leagues": [{"calendar": list(entries)}]}
+
+    def test_keeps_finished_events_that_started_this_year(self):
+        board = self.calendar(
+            {
+                "id": "1",
+                "label": "Sony Open",
+                "startDate": "2026-01-15T08:00Z",
+                "endDate": "2026-01-18T08:00Z",
+            },
+            {
+                "id": "2",
+                "label": "Hero World Challenge",
+                "startDate": "2026-12-03T08:00Z",
+                "endDate": "2026-12-06T08:00Z",
+            },
+        )
+        assert finished_season_events(board, 2026, self.TODAY) == [
+            SeasonEvent("1", "Sony Open", date(2026, 1, 18)),
+            SeasonEvent("2", "Hero World Challenge", date(2026, 12, 6)),
+        ]
+
+    def test_skips_last_years_events_unfinished_ones_and_entries_without_an_id(self):
+        board = self.calendar(
+            {
+                "id": "0",
+                "label": "RSM Classic",
+                "startDate": "2025-11-20T08:00Z",
+                "endDate": "2025-11-23T08:00Z",
+            },
+            {
+                "id": "3",
+                "label": "Sentry",
+                "startDate": "2026-12-30T08:00Z",
+                "endDate": "2027-01-02T08:00Z",
+            },
+            {
+                "label": "No id",
+                "startDate": "2026-03-01T08:00Z",
+                "endDate": "2026-03-04T08:00Z",
+            },
+            "a plain label",
+        )
+        assert finished_season_events(board, 2026, self.TODAY) == []
+
+
+class TestFindCompletedEvent:
+    def test_returns_the_matching_final_event(self):
+        assert find_completed_event({"events": [event()]}, "401703520") == event()
+
+    @pytest.mark.parametrize(
+        "board",
+        [
+            {"events": [event(status="STATUS_IN_PROGRESS")]},
+            {"events": [event(id="999")]},
+            {},
+        ],
+    )
+    def test_returns_none_when_unfinished_or_missing(self, board):
+        assert find_completed_event(board, "401703520") is None
 
 
 class TestParseEventResults:
