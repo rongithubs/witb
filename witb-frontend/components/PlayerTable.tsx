@@ -17,6 +17,7 @@ import heartStyles from "@/components/ui/heartAnimations.module.css";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Collapse } from "@/components/ui/Collapse";
+import { accountsEnabled } from "@/lib/features";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
 import { RankMovement } from "@/components/ui/RankMovement";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
@@ -48,6 +49,7 @@ export function PlayerTable({
     playersResponse?.system_info,
   );
   const { user } = useAuth();
+  const showFavorites = accountsEnabled();
   const newInBag = useNewInBag();
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
   const [togglingFavorites, setTogglingFavorites] = useState<Set<string>>(
@@ -317,16 +319,18 @@ export function PlayerTable({
                   {getCompactDate(player)}
                 </span>
                 <div className="flex shrink-0 items-center">
-                  <Button
-                    onClick={() => toggleFavorite(player.id)}
-                    variant="ghost"
-                    size="sm"
-                    disabled={togglingFavorites.has(player.id) || !user}
-                    className="h-8 w-8 p-0"
-                    title={favoriteTitle(player.id)}
-                  >
-                    <Heart className={getHeartClasses(player.id, "sm")} />
-                  </Button>
+                  {showFavorites && (
+                    <Button
+                      onClick={() => toggleFavorite(player.id)}
+                      variant="ghost"
+                      size="sm"
+                      disabled={togglingFavorites.has(player.id) || !user}
+                      className="h-8 w-8 p-0"
+                      title={favoriteTitle(player.id)}
+                    >
+                      <Heart className={getHeartClasses(player.id, "sm")} />
+                    </Button>
+                  )}
                   <Button
                     onClick={() => toggleRowExpansion(player.id)}
                     variant="ghost"
@@ -398,16 +402,18 @@ export function PlayerTable({
                 </span>
 
                 <div className="flex items-center justify-end gap-1">
-                  <Button
-                    onClick={() => toggleFavorite(player.id)}
-                    variant="ghost"
-                    size="sm"
-                    disabled={togglingFavorites.has(player.id) || !user}
-                    className={getButtonClasses(player.id, "h-8 w-8 p-0")}
-                    title={favoriteTitle(player.id)}
-                  >
-                    <Heart className={getHeartClasses(player.id, "sm")} />
-                  </Button>
+                  {showFavorites && (
+                    <Button
+                      onClick={() => toggleFavorite(player.id)}
+                      variant="ghost"
+                      size="sm"
+                      disabled={togglingFavorites.has(player.id) || !user}
+                      className={getButtonClasses(player.id, "h-8 w-8 p-0")}
+                      title={favoriteTitle(player.id)}
+                    >
+                      <Heart className={getHeartClasses(player.id, "sm")} />
+                    </Button>
+                  )}
                   <button
                     type="button"
                     onClick={() => toggleRowExpansion(player.id)}

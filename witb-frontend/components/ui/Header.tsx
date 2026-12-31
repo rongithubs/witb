@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LoginButton } from "@/components/auth/LoginButton";
 import { MobileMenu } from "@/components/ui/MobileMenu";
 import { AnimatedHamburger } from "@/components/ui/AnimatedHamburger";
+import { accountsEnabled } from "@/lib/features";
 import { useAuth } from "@/providers/auth-provider";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
@@ -27,6 +28,7 @@ export default function Header({ onSearch }: HeaderProps) {
   const scrolledAway = useHideOnScroll();
   const hideOnPhone = scrolledAway && !isPhoneSearchOpen && !isMobileMenuOpen;
   const { user } = useAuth();
+  const showAccounts = accountsEnabled();
   const pathname = usePathname();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +116,7 @@ export default function Header({ onSearch }: HeaderProps) {
           <div className="hidden max-w-xs flex-1 md:block">{renderSearchField()}</div>
 
           <div className="hidden shrink-0 items-center gap-2 md:flex">
-            <LoginButton />
+            {showAccounts && <LoginButton />}
             <ThemeToggle />
           </div>
 
@@ -129,15 +131,16 @@ export default function Header({ onSearch }: HeaderProps) {
               <Search className="h-4 w-4" />
             </button>
             <ThemeToggle />
-            {user ? (
-              <AnimatedHamburger
-                isOpen={isMobileMenuOpen}
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-              />
-            ) : (
-              <LoginButton compact />
-            )}
+            {showAccounts &&
+              (user ? (
+                <AnimatedHamburger
+                  isOpen={isMobileMenuOpen}
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                />
+              ) : (
+                <LoginButton compact />
+              ))}
           </div>
 
           {isPhoneSearchOpen && (
@@ -154,10 +157,12 @@ export default function Header({ onSearch }: HeaderProps) {
           )}
         </div>
 
-        <MobileMenu
-          isOpen={isMobileMenuOpen}
-          onClose={() => setIsMobileMenuOpen(false)}
-        />
+        {showAccounts && (
+          <MobileMenu
+            isOpen={isMobileMenuOpen}
+            onClose={() => setIsMobileMenuOpen(false)}
+          />
+        )}
       </div>
     </header>
   );

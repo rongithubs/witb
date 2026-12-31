@@ -1,5 +1,6 @@
 "use client";
 
+import { accountsEnabled } from "@/lib/features";
 import Header from "@/components/ui/Header";
 import TournamentWinnerWithBag from "@/components/TournamentWinnerWithBag";
 import { ClubLeaderboard } from "@/components/ClubLeaderboard";
@@ -53,7 +54,7 @@ export default function Home() {
                   onPageChange={setPage}
                 />
               </ErrorBoundary>
-              {!user && (
+              {accountsEnabled() && !user && (
                 <p className="mt-3 text-sm text-muted-foreground">
                   Sign in to mark the players you follow.
                 </p>
