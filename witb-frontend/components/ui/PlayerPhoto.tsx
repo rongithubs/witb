@@ -71,7 +71,7 @@ export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhot
   const tooltipId = `photo-credit-${photo.player.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${size}`;
 
   return (
-    <span className={`group/photo relative inline-block shrink-0 ${s.box}`}>
+    <span className={`group/photo relative inline-block shrink-0 align-top ${s.box}`}>
       <span className="block h-full w-full overflow-hidden rounded-full ring-1 ring-border">
         <Image
           src={photo.imageUrl}
@@ -97,7 +97,7 @@ export function PlayerPhoto({ name, size = "sm", showCredit = true }: PlayerPhot
             aria-label={`Photo credit for ${photo.player}`}
             aria-describedby={tooltipId}
             onClick={(event) => event.stopPropagation()}
-            className={`${s.icon} absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full bg-background font-bold italic leading-none text-muted-foreground ring-1 ring-border transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag ${
+            className={`${s.icon} absolute bottom-[14.6%] right-[14.6%] flex translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full bg-background font-bold italic leading-none text-muted-foreground ring-1 ring-border transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag ${
               size === "xs"
                 ? "opacity-0 group-hover/photo:opacity-100 focus-visible:opacity-100"
                 : ""

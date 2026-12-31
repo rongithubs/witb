@@ -39,6 +39,16 @@ describe('PlayerPhoto', () => {
     expect(screen.getByRole('tooltip').classList.contains('hidden')).toBe(true);
   });
 
+  test('sits the info mark on the edge of the round photo, with no baseline gap under it', () => {
+    render(<PlayerPhoto name={listedPlayer.player} size="podium" />);
+    const infoMark = screen.getByRole('button', { name: `Photo credit for ${listedPlayer.player}` });
+
+    expect([
+      ['bottom-[14.6%]', 'right-[14.6%]', 'translate-x-1/2', 'translate-y-1/2'].every((c) => infoMark.classList.contains(c)),
+      infoMark.parentElement?.classList.contains('align-top'),
+    ]).toEqual([true, true]);
+  });
+
   test('leaves the info mark off when credit is hidden', () => {
     render(<PlayerPhoto name={listedPlayer.player} showCredit={false} />);
 
