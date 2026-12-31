@@ -27,6 +27,16 @@ async def get_club_leaderboard(
     )
 
 
+@router.get("/brand-share", response_model=schemas.BrandShareResponse)
+async def get_brand_share(
+    category: str | None = Query(None, description="Only count this club category"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Share of every club, ball and putter in listed bags, by brand family."""
+    service = WitbService(db)
+    return await service.get_brand_share(category_filter=category)
+
+
 @router.get("/changes", response_model=schemas.BagChangesResponse)
 async def get_bag_changes(
     since: datetime | None = Query(

@@ -110,6 +110,90 @@ class TestWitbRoutes:
             item["new_model"],
         ) == ("Rory McIlroy", "Driver", "switched", "Stealth 2", "Qi10")
 
+    def test_get_brand_share_empty_db_returns_no_brands(self, client: TestClient):
+        """Test GET /witb/brand-share with no bags returns an empty split."""
+        response = client.get("/witb/brand-share")
+
+        assert response.status_code == 200
+        assert response.json() == {"brands": [], "total_pieces": 0, "total_bags": 0}
+
+    @pytest.mark.asyncio
+    async def test_get_brand_share_counts_listed_bags_by_brand_family(
+        self, client: TestClient, db_session: AsyncSession
+    ):
+        """Test GET /witb/brand-share groups putter lines with their maker and skips dropped players."""
+        listed = models.Player(name="Scottie Scheffler", tour="OGWR", ranking=1)
+        dropped = models.Player(name="Dropped Player", tour="OGWR", ranking=None)
+        db_session.add_all([listed, dropped])
+        await db_session.flush()
+        db_session.add_all(
+            [
+                models.WITBItem(
+                    player_id=listed.id,
+                    category="Driver",
+                    brand="TaylorMade",
+                    model="Qi4D",
+                ),
+                models.WITBItem(
+                    player_id=listed.id,
+                    category="Putter",
+                    brand="Scotty Cameron",
+                    model="Newport",
+                ),
+                models.WITBItem(
+                    player_id=listed.id,
+                    category="Ball",
+                    brand="Titleist",
+                    model="Pro V1",
+                ),
+                models.WITBItem(
+                    player_id=listed.id,
+                    category="Grip",
+                    brand="Golf Pride",
+                    model="Tour Velvet",
+                ),
+                models.WITBItem(
+                    player_id=dropped.id, category="Driver", brand="PING", model="G440"
+                ),
+            ]
+        )
+        await db_session.commit()
+
+        everything = client.get("/witb/brand-share").json()
+        drivers = client.get("/witb/brand-share?category=Driver").json()
+
+        assert (everything, drivers["brands"]) == (
+            {
+                "brands": [
+                    {
+                        "brand": "Titleist",
+                        "count": 2,
+                        "players": 1,
+                        "percentage": 66.7,
+                        "rank": 1,
+                    },
+                    {
+                        "brand": "TaylorMade",
+                        "count": 1,
+                        "players": 1,
+                        "percentage": 33.3,
+                        "rank": 2,
+                    },
+                ],
+                "total_pieces": 3,
+                "total_bags": 1,
+            },
+            [
+                {
+                    "brand": "TaylorMade",
+                    "count": 1,
+                    "players": 1,
+                    "percentage": 100.0,
+                    "rank": 1,
+                }
+            ],
+        )
+
     def test_get_brands_returns_valid_response(self, client: TestClient):
         """Test GET /witb/brands returns brand list with static brands."""
         # Act

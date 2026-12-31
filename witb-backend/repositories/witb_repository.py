@@ -70,6 +70,27 @@ class WITBRepository:
         result = await self.db.execute(query)
         return list(result.scalars().all())
 
+    async def get_bag_brand_rows(
+        self, category_filter: str | None = None
+    ) -> list[tuple[str, str, str]]:
+        """(player id, category, brand) for every bag item of a listed player."""
+        query = (
+            select(
+                models.WITBItem.player_id,
+                models.WITBItem.category,
+                models.WITBItem.brand,
+            )
+            .join(models.Player)
+            .where(models.player_is_listed())
+        )
+        if category_filter:
+            query = query.where(models.WITBItem.category.ilike(f"%{category_filter}%"))
+        result = await self.db.execute(query)
+        return [
+            (str(row.player_id), row.category or "", row.brand or "")
+            for row in result.fetchall()
+        ]
+
     async def get_club_usage_leaderboard(
         self, category_filter: str | None = None, limit: int | None = None
     ) -> dict[str, list[dict[str, Any]]]:

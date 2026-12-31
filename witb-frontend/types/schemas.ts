@@ -227,3 +227,17 @@ export type BagValueResponse = {
   item_count: number;
   items: BagValueItem[];
 };
+
+export type BrandShareItem = {
+  brand: string;
+  count: number;
+  players: number;
+  percentage: number;
+  rank: number;
+};
+
+export type BrandShareResponse = {
+  brands: BrandShareItem[];
+  total_pieces: number;
+  total_bags: number;
+};
