@@ -47,6 +47,13 @@ describe('SeasonFinishGraph', () => {
     expect(screen.getByText('Course c, Jul 16')).toBeTruthy();
   });
 
+  test('shows the latest start when scores arrive after a first render with none', () => {
+    const { rerender } = render(<SeasonFinishGraph results={[]} />);
+    rerender(<SeasonFinishGraph results={SEASON} />);
+
+    expect(screen.getByText('Albany, Dec 3')).toBeTruthy();
+  });
+
   test('shows nothing until there are at least two starts to draw', () => {
     const { container } = render(<SeasonFinishGraph results={[SEASON[0]]} />);
     expect(container.innerHTML).toBe('');
