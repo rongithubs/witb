@@ -43,11 +43,6 @@ export default function Home() {
 
           <div className="mt-12 space-y-14 lg:grid lg:grid-cols-12 lg:gap-12 lg:space-y-0">
             <section className="lg:col-span-8 xl:col-span-9">
-              {!user && (
-                <p className="mb-3 text-sm text-muted-foreground">
-                  Sign in to mark the players you follow.
-                </p>
-              )}
               <ErrorBoundary>
                 <PlayerTable
                   players={filteredPlayers}
@@ -58,6 +53,11 @@ export default function Home() {
                   onPageChange={setPage}
                 />
               </ErrorBoundary>
+              {!user && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Sign in to mark the players you follow.
+                </p>
+              )}
             </section>
 
             <aside className="lg:col-span-4 xl:col-span-3">

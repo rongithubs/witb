@@ -151,6 +151,21 @@ describe('ClubLeaderboard', () => {
     expect(screen.getByRole('combobox')).toHaveTextContent('All Categories');
   });
 
+  test('puts the category filter inside the list tile so its top lines up with the ranking tile', () => {
+    mockUseLeaderboardData.mockReturnValue({
+      leaderboardData: mockLeaderboardData,
+      error: null,
+      isLoading: false,
+      isEmpty: false,
+      refetch: vi.fn()
+    });
+
+    render(<ClubLeaderboard />);
+    const tile = screen.getByRole('combobox').closest('.tile');
+
+    expect([tile !== null, tile?.querySelector('ul') !== null]).toEqual([true, true]);
+  });
+
   test('shows category data when specific category is selected', async () => {
     mockUseLeaderboardData.mockReturnValue({
       leaderboardData: mockLeaderboardData,
