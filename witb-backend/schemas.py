@@ -111,6 +111,53 @@ class BagChangeItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class RoundScoreOut(BaseModel):
+    """One round of a player's event: strokes, and each nine when ESPN gives holes."""
+
+    number: int
+    strokes: int | None = None
+    front: int | None = None
+    back: int | None = None
+
+
+class PlayerResultOut(BaseModel):
+    """A player's finish at one event."""
+
+    event_id: str
+    event_name: str
+    start_date: date | None = None
+    course: str | None = None
+    position: str
+    to_par: int | None = None
+    total_strokes: int | None = None
+    rounds: list[RoundScoreOut]
+
+
+class PlayerResultsResponse(BaseModel):
+    """A player's recent finishes, newest first."""
+
+    results: list[PlayerResultOut]
+    tracking_since: date | None = None
+
+
+class BagValueItem(BaseModel):
+    """One bag item and the lowest used eBay price found for it, if any."""
+
+    category: str
+    brand: str
+    model: str
+    lowest_used_price: float | None = None
+
+
+class BagValueResponse(BaseModel):
+    """Estimated used value of a player's bag from current eBay listings."""
+
+    total: float
+    priced_count: int
+    item_count: int
+    items: list[BagValueItem]
+
+
 class BagChangesResponse(BaseModel):
     """Schema for the bag-change feed (newest first)."""
 

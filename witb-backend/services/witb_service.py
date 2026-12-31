@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import models
 import schemas
 from brand_urls import BRAND_URLS, get_brand_url
+from custom_types import PlayerId
 from repositories.witb_repository import WITBRepository
 
 
@@ -51,10 +52,15 @@ class WitbService:
         )
 
     async def get_recent_changes(
-        self, since: datetime | None = None, limit: int = 50
+        self,
+        since: datetime | None = None,
+        limit: int = 50,
+        player_id: PlayerId | None = None,
     ) -> schemas.BagChangesResponse:
         """Get the recent bag-change feed (newest first) with player info."""
-        changes = await self.witb_repo.get_recent_changes(since=since, limit=limit)
+        changes = await self.witb_repo.get_recent_changes(
+            since=since, limit=limit, player_id=player_id
+        )
         items = [self._to_change_item(change) for change in changes]
         return schemas.BagChangesResponse(changes=items, total=len(items))
 

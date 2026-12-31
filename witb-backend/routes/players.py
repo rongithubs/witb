@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import schemas
 from dependencies import get_db
+from services.player_profile_service import PlayerProfileService
 from services.player_service import PlayerService
 
 router = APIRouter(prefix="/players", tags=["players"])
@@ -46,6 +47,22 @@ async def get_player(player_id: str, db: AsyncSession = Depends(get_db)):
     """Get player by ID."""
     service = PlayerService(db)
     return await service.get_player_by_id(player_id)
+
+
+@router.get("/{player_id}/results", response_model=schemas.PlayerResultsResponse)
+async def get_player_results(
+    player_id: str,
+    limit: int = Query(5, ge=1, le=20, description="How many recent events to return"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a player's recent finishes, rounds and courses, newest first."""
+    return await PlayerProfileService(db).get_results(player_id, limit)
+
+
+@router.get("/{player_id}/bag-value", response_model=schemas.BagValueResponse)
+async def get_player_bag_value(player_id: str, db: AsyncSession = Depends(get_db)):
+    """Estimate a player's bag value from the lowest used eBay price per club."""
+    return await PlayerProfileService(db).get_bag_value(player_id)
 
 
 @router.post("/{player_id}/witb_items/", response_model=schemas.WITBItem)

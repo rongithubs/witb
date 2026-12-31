@@ -51,7 +51,10 @@ class WITBRepository:
         self.db.add_all(changes)
 
     async def get_recent_changes(
-        self, since: datetime | None = None, limit: int = 50
+        self,
+        since: datetime | None = None,
+        limit: int = 50,
+        player_id: PlayerId | None = None,
     ) -> list[models.WITBChange]:
         """Get recent equipment changes (newest first) with player info loaded."""
         query = (
@@ -61,6 +64,8 @@ class WITBRepository:
         )
         if since is not None:
             query = query.where(models.WITBChange.detected_at >= since)
+        if player_id is not None:
+            query = query.where(models.WITBChange.player_id == player_id)
 
         result = await self.db.execute(query)
         return list(result.scalars().all())
