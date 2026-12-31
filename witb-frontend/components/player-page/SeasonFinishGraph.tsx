@@ -72,7 +72,7 @@ const FADE_IN_FROM_LEFT = {
 function Chart({ points, selected, onSelect, width, height, className, blended = false }: ChartProps) {
   const glowId = useId();
   const left = blended ? 40 : 34;
-  const right = blended ? 30 : 10;
+  const right = blended ? 44 : 26;
   const top = blended ? 10 : 12;
   const bottom = blended ? 24 : 26;
   const worst = Math.min(70, Math.max(25, ...points.map((p) => p.place ?? 0)));
