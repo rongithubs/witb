@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Header from '../ui/Header';
@@ -11,8 +11,13 @@ vi.mock('@/providers/auth-provider', () => ({
 }));
 vi.mock('@/components/theme-toggle', () => ({ ThemeToggle: () => <button type="button">Theme</button> }));
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe('Header on phones', () => {
   test('keeps everything on one row: links, a search button and an icon-only sign in', () => {
+    vi.stubEnv('NEXT_PUBLIC_ENABLE_ACCOUNTS', 'true');
     const { container } = render(<Header onSearch={() => {}} />);
 
     expect([
@@ -21,6 +26,13 @@ describe('Header on phones', () => {
       screen.getByRole('button', { name: 'Open search' }).getAttribute('aria-expanded'),
       screen.getAllByRole('button', { name: 'Sign in with Google' }).map((b) => b.textContent?.trim()),
     ]).toEqual([1, 1, 'false', ['Sign in with Google', '']]);
+  });
+
+  test('hides sign in on phone and laptop while accounts are switched off', () => {
+    vi.stubEnv('NEXT_PUBLIC_ENABLE_ACCOUNTS', 'false');
+    render(<Header onSearch={() => {}} />);
+
+    expect(screen.queryAllByRole('button', { name: 'Sign in with Google' })).toEqual([]);
   });
 
   test('the search button opens a full-row search box, and Cancel clears and closes it', async () => {

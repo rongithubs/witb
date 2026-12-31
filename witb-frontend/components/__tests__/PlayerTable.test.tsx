@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, test, vi, beforeEach } from 'vitest';
+import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PlayerTable } from '../PlayerTable';
@@ -94,7 +94,12 @@ describe('PlayerTable', async () => {
     onPageChange: vi.fn()
   };
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_ENABLE_ACCOUNTS', 'true');
     vi.clearAllMocks();
 
     // Default mock implementations
@@ -147,6 +152,13 @@ describe('PlayerTable', async () => {
     await user.click(screen.getAllByRole('button', { name: 'Show bag' })[0]);
 
     expect([closed, sheet()?.getAttribute('aria-hidden')]).toEqual(['true', 'false']);
+  });
+
+  test('hides the favorite hearts while accounts are switched off', () => {
+    vi.stubEnv('NEXT_PUBLIC_ENABLE_ACCOUNTS', 'false');
+    render(<PlayerTable {...defaultProps} />);
+
+    expect(screen.queryAllByTitle(/favorites/)).toEqual([]);
   });
 
   describe('toggleFavorite function logic', () => {
