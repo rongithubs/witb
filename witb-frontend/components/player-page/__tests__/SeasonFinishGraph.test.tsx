@@ -83,4 +83,29 @@ describe('SeasonFinishGraph', () => {
     await user.click(screen.getByRole('button', { name: 'Event c, finished T4' }));
     expect(screen.getByText('Course c, Jul 16')).toBeTruthy();
   });
+
+  test('hovering a point with a mouse shows that start, and leaving goes back to the latest', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SeasonFinishGraph results={SEASON} blended />);
+
+    await user.hover(screen.getByRole('button', { name: 'Event c, finished T4' }));
+    expect(screen.getByText('Course c, Jul 16')).toBeTruthy();
+
+    await user.unhover(container.querySelector('svg')!);
+    expect(screen.getByText('Albany, Dec 3')).toBeTruthy();
+  });
+
+  test('a clicked start stays shown after the mouse moves away, until it is clicked again', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<SeasonFinishGraph results={SEASON} blended />);
+    const pointC = screen.getByRole('button', { name: 'Event c, finished T4' });
+
+    await user.click(pointC);
+    await user.unhover(container.querySelector('svg')!);
+    expect(screen.getByText('Course c, Jul 16')).toBeTruthy();
+
+    await user.click(pointC);
+    await user.unhover(container.querySelector('svg')!);
+    expect(screen.getByText('Albany, Dec 3')).toBeTruthy();
+  });
 });

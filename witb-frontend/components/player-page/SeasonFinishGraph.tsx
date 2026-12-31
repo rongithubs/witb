@@ -58,6 +58,7 @@ type ChartProps = {
   points: SeasonPoint[];
   selected: number;
   onSelect: (index: number) => void;
+  onHover: (index: number | null) => void;
   width: number;
   height: number;
   className: string;
@@ -69,7 +70,7 @@ const FADE_IN_FROM_LEFT = {
   maskImage: "linear-gradient(90deg, transparent 0, #000 14%)",
 } as const;
 
-function Chart({ points, selected, onSelect, width, height, className, blended = false }: ChartProps) {
+function Chart({ points, selected, onSelect, onHover, width, height, className, blended = false }: ChartProps) {
   const glowId = useId();
   const left = blended ? 40 : 34;
   const right = blended ? 44 : 26;
@@ -96,6 +97,7 @@ function Chart({ points, selected, onSelect, width, height, className, blended =
       viewBox={`0 0 ${width} ${height}`}
       className={className}
       style={blended ? FADE_IN_FROM_LEFT : undefined}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onHover(null)}
       role="group"
       aria-label="Finish in each start this season"
     >
@@ -159,6 +161,7 @@ function Chart({ points, selected, onSelect, width, height, className, blended =
             aria-pressed={isSelected}
             aria-label={`${p.result.event_name}, ${p.place === null ? "missed cut" : `finished ${p.result.position}`}`}
             className="cursor-pointer focus:outline-none [&:focus-visible>circle:last-child]:stroke-white"
+            onPointerEnter={(e) => e.pointerType === "mouse" && onHover(i)}
             onClick={() => onSelect(i)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -196,7 +199,7 @@ function Chart({ points, selected, onSelect, width, height, className, blended =
   );
 }
 
-/** A line of a player's finishes this season, 1st at the top, wins in gold. Tap a point for the event. */
+/** A line of a player's finishes this season, 1st at the top, wins in gold. Hover a point to see the event, click or tap to keep it shown. */
 export function SeasonFinishGraph({
   results,
   blended = false,
@@ -208,8 +211,11 @@ export function SeasonFinishGraph({
   className?: string;
 }) {
   const points = seasonPoints(results);
-  const [picked, setSelected] = useState<number | null>(null);
-  const selected = picked !== null && picked < points.length ? picked : points.length - 1;
+  const [pinned, setPinned] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const inRange = (i: number | null) => (i !== null && i < points.length ? i : null);
+  const selected = inRange(hovered) ?? inRange(pinned) ?? points.length - 1;
+  const pin = (i: number) => setPinned((current) => (current === i ? null : i));
   if (points.length < 2) return null;
 
   const current = points[selected];
@@ -244,7 +250,8 @@ export function SeasonFinishGraph({
         <Chart
           points={points}
           selected={selected}
-          onSelect={setSelected}
+          onSelect={pin}
+          onHover={setHovered}
           width={380}
           height={140}
           className="mt-1.5 w-full overflow-visible"
@@ -272,8 +279,8 @@ export function SeasonFinishGraph({
         {year} season
       </h2>
       {stats}
-      <Chart points={points} selected={selected} onSelect={setSelected} width={350} height={180} className="mt-2 w-full md:hidden" />
-      <Chart points={points} selected={selected} onSelect={setSelected} width={900} height={230} className="mt-3 hidden w-full md:block" />
+      <Chart points={points} selected={selected} onSelect={pin} onHover={setHovered} width={350} height={180} className="mt-2 w-full md:hidden" />
+      <Chart points={points} selected={selected} onSelect={pin} onHover={setHovered} width={900} height={230} className="mt-3 hidden w-full md:block" />
       <div
         aria-live="polite"
         className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg bg-[#0e3b2c] px-3 py-2"
