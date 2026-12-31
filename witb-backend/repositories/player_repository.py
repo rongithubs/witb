@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 
 import models
 from custom_types import PlayerId
+from services.url_service import player_slug
 
 
 class PlayerRepository:
@@ -44,6 +45,20 @@ class PlayerRepository:
             player.witb_items = self._sort_witb_items(player.witb_items)
 
         return player
+
+    async def find_player_id_by_slug(self, slug: str) -> PlayerId | None:
+        """Id of the best-ranked player whose name slug matches, if any."""
+        rows = (
+            await self.db.execute(
+                select(models.Player.id, models.Player.name).order_by(
+                    models.Player.ranking.is_(None), models.Player.ranking
+                )
+            )
+        ).all()
+        for player_id, name in rows:
+            if player_slug(str(name)) == slug:
+                return PlayerId(player_id)
+        return None
 
     async def get_players_paginated(
         self, offset: int, limit: int, tour: str | None = None

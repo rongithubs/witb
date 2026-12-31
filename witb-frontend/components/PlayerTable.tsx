@@ -19,6 +19,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { Collapse } from "@/components/ui/Collapse";
 import { accountsEnabled } from "@/lib/features";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { playerPageHref } from "@/lib/player-links";
 import { RankMovement } from "@/components/ui/RankMovement";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
 import { NewTag } from "@/components/ui/NewTag";
@@ -307,7 +308,7 @@ export function PlayerTable({
                   <RankMovement ranking={player.ranking} previousRanking={player.previous_ranking} />
                 </span>
                 <Link
-                  href={`/players/${player.id}`}
+                  href={playerPageHref(player)}
                   className="flex min-w-0 flex-1 items-center gap-3"
                 >
                   <PlayerPhoto name={player.name} size="xs" showCredit={false} />
@@ -359,7 +360,7 @@ export function PlayerTable({
                 </span>
 
                 <Link
-                  href={`/players/${player.id}`}
+                  href={playerPageHref(player)}
                   className="group/name flex min-w-0 items-center gap-3"
                 >
                   <PlayerPhoto name={player.name} size="xs" showCredit={false} />
@@ -442,7 +443,7 @@ export function PlayerTable({
                         {player.witb_items.length} items
                       </span>
                       <Link
-                        href={`/players/${player.id}`}
+                        href={playerPageHref(player)}
                         className="text-sm font-semibold text-flag hover:underline"
                       >
                         Player page

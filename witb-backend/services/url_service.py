@@ -23,6 +23,15 @@ def _strip_accents(text: str) -> str:
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
+def player_slug(name: str) -> str:
+    """URL-friendly form of a player's name (Ludvig Åberg -> ludvig-aberg, J.J. Spaun -> j-j-spaun)."""
+    slug = _strip_accents(name).replace(".", "-").replace("'", "")
+    slug = re.sub(r"[^\w\s-]", "", slug)
+    slug = re.sub(r"\s+", "-", slug)
+    slug = re.sub(r"-+", "-", slug)
+    return slug.lower().strip("-")
+
+
 def generate_pga_tracker_url(first_name: str | None, last_name: str | None) -> str:
     """
     Generate PGA Club Tracker WITB URL from player names.
@@ -52,19 +61,7 @@ def generate_pga_tracker_url(first_name: str | None, last_name: str | None) -> s
     if full_name in NAME_MAPPINGS:
         full_name = NAME_MAPPINGS[full_name]
 
-    # Replace dots with hyphens (J.J -> J-J), after dropping accents
-    slug = _strip_accents(full_name).replace(".", "-")
-
-    # Remove apostrophes (O'Malley -> OMalley)
-    slug = slug.replace("'", "")
-
-    # Replace spaces and special characters with hyphens
-    slug = re.sub(
-        r"[^\w\s-]", "", slug
-    )  # Remove non-alphanumeric except spaces/hyphens
-    slug = re.sub(r"\s+", "-", slug)  # Replace spaces with hyphens
-    slug = re.sub(r"-+", "-", slug)  # Replace multiple hyphens with single hyphen
-    slug = slug.lower().strip("-")  # Lowercase and remove trailing hyphens
+    slug = player_slug(full_name)
 
     base_url = "https://www.pgaclubtracker.com/players"
     return f"{base_url}/{slug}-witb-whats-in-the-bag"

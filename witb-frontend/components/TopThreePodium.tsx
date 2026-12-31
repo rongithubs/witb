@@ -7,6 +7,7 @@ import { usePlayersData } from "@/hooks/usePlayersData";
 import { getPodium, getPrimaryBrand, type Medal, type PodiumSpot } from "@/lib/podium";
 import { groupClubs } from "@/lib/club-groups";
 import { PlayerPhoto } from "@/components/ui/PlayerPhoto";
+import { playerPageHref } from "@/lib/player-links";
 import { PriceButton } from "@/components/pricing/PriceButton";
 import { NewTag } from "@/components/ui/NewTag";
 import { CollapsibleClubGroups } from "@/components/ui/CollapsibleClubGroups";
@@ -100,7 +101,7 @@ function PodiumPlayer({
 
       {brand && <BrandWatermark brand={brand} />}
       <Link
-        href={`/players/${player.id}`}
+        href={playerPageHref(player)}
         aria-label={`Open ${player.name}'s player page`}
         className="absolute inset-0 z-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flag"
       />
@@ -206,7 +207,7 @@ function PodiumBag({ spot, isOpen, onClose }: { spot: PodiumSpot; isOpen: boolea
                 {player.name}&apos;s bag · {player.witb_items.length} clubs
               </p>
               <span className="flex shrink-0 items-baseline gap-4">
-                <Link href={`/players/${player.id}`} className="text-sm font-semibold text-flag hover:underline">
+                <Link href={playerPageHref(player)} className="text-sm font-semibold text-flag hover:underline">
                   Player page
                 </Link>
                 <button type="button" onClick={onClose} className="text-sm font-semibold text-muted-foreground hover:text-foreground">

@@ -11,6 +11,8 @@ export type WITBItem = {
 export type Player = {
   id: string;
   name: string;
+  /** Name-based link for the player page, e.g. scottie-scheffler */
+  slug?: string;
   country: string;
   tour: string;
   age?: number;

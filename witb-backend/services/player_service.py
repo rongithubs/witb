@@ -62,6 +62,15 @@ class PlayerService:
         self._enrich_witb_items_with_urls(player_schema.witb_items)
         return player_schema
 
+    async def get_player(self, player_ref: str) -> schemas.Player:
+        """Get a player by id, or by the name slug used in player page links."""
+        if _is_uuid(player_ref):
+            return await self.get_player_by_id(player_ref)
+        player_id = await self.player_repo.find_player_id_by_slug(player_ref)
+        if player_id is None:
+            raise PlayerNotFoundError(player_ref)
+        return await self.get_player_by_id(str(player_id))
+
     async def get_players_paginated(
         self, page: int, per_page: int, tour: str | None = None
     ) -> schemas.PaginatedPlayersResponse:
@@ -155,3 +164,11 @@ class PlayerService:
         except Exception as e:
             await self.db.rollback()
             raise DatabaseOperationError("create_witb_item", str(e))
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        UUID(value)
+    except ValueError:
+        return False
+    return True

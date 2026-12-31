@@ -2,7 +2,7 @@
 
 import pytest
 
-from services.url_service import generate_pga_tracker_url
+from services.url_service import generate_pga_tracker_url, player_slug
 
 
 class TestGeneratePGATrackerURL:
@@ -92,3 +92,18 @@ class TestAccentsAndKnownNames:
     def test_accented_letters_become_plain_letters(self, letter: str, plain: str):
         result = generate_pga_tracker_url("Test", f"Na{letter}me")
         assert f"/test-na{plain}me-witb" in result
+
+
+class TestPlayerSlug:
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("Scottie Scheffler", "scottie-scheffler"),
+            ("Ludvig Åberg", "ludvig-aberg"),
+            ("Nicolai Højgaard", "nicolai-hojgaard"),
+            ("J.J. Spaun", "j-j-spaun"),
+            ("Tyrrell O'Hatton", "tyrrell-ohatton"),
+        ],
+    )
+    def test_turns_names_into_plain_lowercase_links(self, name, expected):
+        assert player_slug(name) == expected

@@ -7,11 +7,13 @@ import type {
   PlayerResultsResponse,
 } from "@/types/schemas";
 
-export function usePlayerPage(playerId: string) {
-  const player = useSWR<Player>(`/players/${playerId}`, fetcher);
-  const results = useSWR<PlayerResultsResponse>(`/players/${playerId}/results?limit=5`, fetcher);
-  const changes = useSWR<BagChangesResponse>(`/witb/changes?limit=20&player_id=${playerId}`, fetcher);
-  const bagValue = useSWR<BagValueResponse>(`/players/${playerId}/bag-value`, fetcher, {
+/** Loads a player page from its link (name or id), then the parts that need the player's id. */
+export function usePlayerPage(playerRef: string) {
+  const player = useSWR<Player>(`/players/${playerRef}`, fetcher);
+  const id = player.data?.id;
+  const results = useSWR<PlayerResultsResponse>(id ? `/players/${id}/results?limit=5` : null, fetcher);
+  const changes = useSWR<BagChangesResponse>(id ? `/witb/changes?limit=20&player_id=${id}` : null, fetcher);
+  const bagValue = useSWR<BagValueResponse>(id ? `/players/${id}/bag-value` : null, fetcher, {
     revalidateOnFocus: false,
   });
 
@@ -21,11 +23,11 @@ export function usePlayerPage(playerId: string) {
     isLoadingPlayer: player.isLoading,
     results: results.data?.results ?? [],
     trackingSince: results.data?.tracking_since ?? null,
-    isLoadingResults: results.isLoading,
+    isLoadingResults: !id || results.isLoading,
     changes: changes.data?.changes ?? [],
-    isLoadingChanges: changes.isLoading,
+    isLoadingChanges: !id || changes.isLoading,
     bagValue: bagValue.data,
     bagValueError: bagValue.error,
-    isLoadingBagValue: bagValue.isLoading,
+    isLoadingBagValue: !id || bagValue.isLoading,
   };
 }

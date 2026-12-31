@@ -1,7 +1,9 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
+
+from services.url_service import player_slug
 
 
 class WITBItemBase(BaseModel):
@@ -46,6 +48,12 @@ class Player(BaseModel):
     witb_items: list[WITBItem] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def slug(self) -> str:
+        """Name-based address for the player page, e.g. scottie-scheffler."""
+        return player_slug(self.name)
 
 
 class PlayerCreate(PlayerBase):
