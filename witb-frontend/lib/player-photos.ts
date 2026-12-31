@@ -102,6 +102,33 @@ export const PLAYER_PHOTOS: Record<string, PlayerPhoto> = {
     cropped: true,
     focus: { x: 33, y: 20, zoom: 2.2 },
   },
+  "rory mcilroy": {
+    player: "Rory McIlroy",
+    file: "File:Players Championship - 2014 - Rory McIlroy (14165373965) (cropped).jpg",
+    imageUrl: "/players/rory-mcilroy.jpg",
+    author: "Active Magazine",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    cropped: true,
+  },
+  "sepp straka": {
+    player: "Sepp Straka",
+    file: "File:Sepp Straka Ryder Cup 2025 (cropped).jpg",
+    imageUrl: "/players/sepp-straka.jpg",
+    author: "Bryan Berlin",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    cropped: true,
+  },
+  "hideki matsuyama": {
+    player: "Hideki Matsuyama",
+    file: "File:Hideki Matsuyama ClevelandGolf4-21 (cropped).jpg",
+    imageUrl: "/players/hideki-matsuyama.jpg",
+    author: "Srixon/Cleveland Golf",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    cropped: true,
+  },
 };
 
 const REUSABLE = /^(public domain|pd\b|cc0\b|cc by(-sa)? \d(\.\d)?$)/i;
