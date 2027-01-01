@@ -78,7 +78,7 @@ export default function Header({ onSearch }: HeaderProps) {
       }`}
     >
       <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
-        <div className="relative flex h-14 items-center justify-between gap-3 md:h-16 md:gap-6">
+        <div className="relative flex h-14 items-center justify-between gap-3 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr] md:gap-6">
           <div className="flex min-w-0 items-baseline gap-3 md:gap-8">
             <Link href="/" className="flex items-baseline gap-2">
               <span
@@ -113,9 +113,9 @@ export default function Header({ onSearch }: HeaderProps) {
             </nav>
           </div>
 
-          <div className="hidden max-w-xs flex-1 md:block">{renderSearchField()}</div>
+          <div className="hidden w-72 md:block lg:w-80">{renderSearchField()}</div>
 
-          <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <div className="hidden shrink-0 items-center gap-2 md:flex md:justify-self-end">
             {showAccounts && <LoginButton />}
             <ThemeToggle />
           </div>
