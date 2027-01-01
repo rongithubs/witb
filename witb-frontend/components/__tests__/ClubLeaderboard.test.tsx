@@ -308,6 +308,23 @@ describe('ClubLeaderboard', () => {
       expect([row?.contains(screen.getByRole('combobox')), tile?.firstElementChild === row]).toEqual([true, true]);
     });
 
+    test('Brands view is as tall as the web and its shares, not held at the height of the club list', async () => {
+      const CLUB_LIST_HEIGHT_PX = 400;
+      const offsetHeight = vi
+        .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+        .mockReturnValue(CLUB_LIST_HEIGHT_PX);
+      const user = userEvent.setup();
+      render(<ClubLeaderboard />);
+
+      await user.click(screen.getByRole('button', { name: 'Brands' }));
+      const heldHeights = [screen.getByTestId('club-usage-body'), ...screen.getByTestId('club-usage-body').querySelectorAll('*')]
+        .map((el) => (el as HTMLElement).style.minHeight)
+        .filter(Boolean);
+      offsetHeight.mockRestore();
+
+      expect(heldHeights).toEqual([]);
+    });
+
     test('the category filter narrows the brand split too', async () => {
       const user = userEvent.setup();
       render(<ClubLeaderboard />);
