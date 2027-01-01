@@ -22,14 +22,14 @@ type View = "clubs" | "brands";
 
 function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   return (
-    <div role="group" aria-label="Show" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+    <div role="group" aria-label="Show" className="flex shrink-0 rounded-full bg-muted p-0.5">
       {(["clubs", "brands"] as const).map((option) => (
         <button
           key={option}
           type="button"
           aria-pressed={view === option}
           onClick={() => onChange(option)}
-          className={`rounded-full py-1.5 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none ${
+          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none ${
             view === option ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -136,7 +136,7 @@ export function ClubLeaderboard() {
             selectedCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
             availableCategories={availableCategories}
-            top={<ViewSwitch view={view} onChange={changeView} />}
+            leading={<ViewSwitch view={view} onChange={changeView} />}
           >
             {view === "clubs" ? (
               <ul ref={clubsListRef} className="divide-y divide-border">

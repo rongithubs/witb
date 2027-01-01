@@ -300,6 +300,14 @@ describe('ClubLeaderboard', () => {
       ]);
     });
 
+    test('the Clubs and Brands switch sits in the filter row, so the tile starts with the same row as the ranking tile', () => {
+      render(<ClubLeaderboard />);
+      const row = screen.getByRole('group', { name: 'Show' }).parentElement;
+      const tile = screen.getByRole('combobox').closest('.tile');
+
+      expect([row?.contains(screen.getByRole('combobox')), tile?.firstElementChild === row]).toEqual([true, true]);
+    });
+
     test('the category filter narrows the brand split too', async () => {
       const user = userEvent.setup();
       render(<ClubLeaderboard />);
