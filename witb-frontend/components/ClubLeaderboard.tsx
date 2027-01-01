@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLeaderboardData } from "@/hooks/useLeaderboardData";
 import {
   getAvailableCategories,
@@ -40,15 +40,32 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => 
   );
 }
 
+function FitHeight({ children }: { children: ReactNode }) {
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    const inner = innerRef.current;
+    if (!inner || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setHeight(inner.offsetHeight));
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      data-testid="club-usage-body"
+      style={{ height }}
+      className="overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none"
+    >
+      <div ref={innerRef}>{children}</div>
+    </div>
+  );
+}
+
 export function ClubLeaderboard() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [view, setView] = useState<View>("clubs");
-  const [clubsHeight, setClubsHeight] = useState<number | undefined>(undefined);
-  const clubsListRef = useRef<HTMLUListElement>(null);
-  const changeView = (next: View) => {
-    if (next === "brands" && clubsListRef.current) setClubsHeight(clubsListRef.current.offsetHeight || undefined);
-    setView(next);
-  };
   const { leaderboardData, error, isLoading, refetch } = useLeaderboardData(3);
 
   // Validate data when it arrives
@@ -136,23 +153,23 @@ export function ClubLeaderboard() {
             selectedCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
             availableCategories={availableCategories}
-            leading={<ViewSwitch view={view} onChange={changeView} />}
+            leading={<ViewSwitch view={view} onChange={setView} />}
           >
-            {view === "clubs" ? (
-              <ul ref={clubsListRef} className="divide-y divide-border">
-                {displayItems.map((item, index) => (
-                  <LeaderboardCard
-                    key={`${item.brand}-${item.model}-${index}`}
-                    item={item}
-                    index={index}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <div style={{ minHeight: clubsHeight }}>
+            <FitHeight>
+              {view === "clubs" ? (
+                <ul className="divide-y divide-border">
+                  {displayItems.map((item, index) => (
+                    <LeaderboardCard
+                      key={`${item.brand}-${item.model}-${index}`}
+                      item={item}
+                      index={index}
+                    />
+                  ))}
+                </ul>
+              ) : (
                 <BrandSharePanel category={selectedCategory} />
-              </div>
-            )}
+              )}
+            </FitHeight>
           </LeaderboardTabs>
 
           <LeaderboardFooter leaderboardData={validatedData} />
